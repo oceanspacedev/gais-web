@@ -167,20 +167,39 @@ class ItemRequestWorkflow
     /**
      * Tahap Executor: menunggu, diproses, selesai, atau dibatalkan.
      */
-    public function process(ItemRequest $request, User $actor, ItemRequestExecutorDecision $decision, ?string $notes = null): void
-    {
+    public function process(
+        ItemRequest $request,
+        User $actor,
+        ItemRequestExecutorDecision $decision,
+        ?string $notes = null,
+        ?bool $poStatus = null,
+        ?string $poNumber = null,
+    ): void {
         if ($request->client_status === ItemRequestClientStatus::Accepted) {
             throw new ItemRequestException('Pengajuan sudah dikonfirmasi diterima oleh pemohon.');
         }
 
-        if (! $this->executorMayProcess($request)) {
+        if (! $this->executorMayProcess($request, $actor)) {
             throw new ItemRequestException(sprintf(
                 'Pengajuan belum lewat tahap %s; executor belum bisa memproses.',
-                $this->pendingStageBeforeExecutor($request)?->label() ?? '-',
+                $this->pendingStageBeforeExecutor($request, $actor)?->label() ?? '-',
             ));
         }
 
-        DB::transaction(function () use ($request, $actor, $decision, $notes): void {
+        DB::transaction(function () use ($request, $actor, $decision, $notes, $poStatus, $poNumber): void {
+            // Executor yang memegang izin Accounting mengisi Status PO sekalian,
+            // jadi tahap Accounting tidak perlu dikerjakan terpisah.
+            if ($this->fillsPoWhileProcessing($actor, $request)) {
+                $request->forceFill([
+                    'po_status' => $poStatus ?? (bool) $request->po_status,
+                    'po_number' => $poStatus === null ? $request->po_number : $poNumber,
+                ]);
+
+                if (! $request->isApproved(ItemRequestApprovalType::Accounting)) {
+                    $this->approval($request, ItemRequestApprovalType::Accounting)->markApproved($actor);
+                }
+            }
+
             $approval = $this->approval($request, ItemRequestApprovalType::Executor);
 
             if ($decision === ItemRequestExecutorDecision::Pending) {
@@ -264,19 +283,22 @@ class ItemRequestWorkflow
     /**
      * Pengajuan yang menunggu tindakan executor (sumo: filter "belum diproses"):
      * tahap Accounting dan Manager yang wajib sudah lewat, executor belum mengisi.
+     * Untuk $actor pemegang izin Accounting, tahap Accounting tidak ditunggu.
      */
-    public function scopeAwaitingExecutor(Builder $query): Builder
+    public function scopeAwaitingExecutor(Builder $query, ?User $actor = null): Builder
     {
         $query
             ->where('client_status', ItemRequestClientStatus::Waiting->value)
             ->whereHas('approvals', fn (Builder $approvals) => $approvals
                 ->where('approval_type', ItemRequestApprovalType::Executor->value)
                 ->whereNull('approved_by_user_id'))
-            ->where(fn (Builder $ready) => $ready
+            // Pemegang izin Accounting mengisi PO sekalian saat memproses, jadi
+            // pengajuan yang belum ber-PO pun sudah masuk antreannya.
+            ->when(! ($actor?->can('ApproveAccounting:ItemRequest') ?? false), fn (Builder $query) => $query->where(fn (Builder $ready) => $ready
                 ->whereHas('type', fn (Builder $type) => $type->where('requires_accounting_approval', false))
                 ->orWhereHas('approvals', fn (Builder $approvals) => $approvals
                     ->where('approval_type', ItemRequestApprovalType::Accounting->value)
-                    ->whereNotNull('approved_by_user_id')));
+                    ->whereNotNull('approved_by_user_id'))));
 
         $scopes = $this->quantityApproverScopes();
 
@@ -353,9 +375,11 @@ class ItemRequestWorkflow
      * Tahap yang masih harus lewat sebelum executor boleh memproses: Accounting
      * (tipe yang mensyaratkannya) lalu Manager (bila wajib). null = siap diproses.
      */
-    public function pendingStageBeforeExecutor(ItemRequest $request): ?ItemRequestApprovalType
+    public function pendingStageBeforeExecutor(ItemRequest $request, ?User $actor = null): ?ItemRequestApprovalType
     {
-        if ($request->type?->requires_accounting_approval && ! $request->isApproved(ItemRequestApprovalType::Accounting)) {
+        if ($request->type?->requires_accounting_approval
+            && ! $request->isApproved(ItemRequestApprovalType::Accounting)
+            && ! $this->fillsPoWhileProcessing($actor, $request)) {
             return ItemRequestApprovalType::Accounting;
         }
 
@@ -369,10 +393,23 @@ class ItemRequestWorkflow
     /**
      * Executor boleh memproses bila sudah pernah mengisi tahapnya (mis. status
      * Diproses) atau semua tahap sebelumnya sudah lewat (sumo: tombol ubah status).
+     * Bila $actor ikut memegang izin Accounting, tahap Accounting dikerjakannya
+     * sekalian saat memproses, jadi tidak ditunggu.
      */
-    public function executorMayProcess(ItemRequest $request): bool
+    public function executorMayProcess(ItemRequest $request, ?User $actor = null): bool
     {
-        return $request->isApproved(ItemRequestApprovalType::Executor) || $this->pendingStageBeforeExecutor($request) === null;
+        return $request->isApproved(ItemRequestApprovalType::Executor) || $this->pendingStageBeforeExecutor($request, $actor) === null;
+    }
+
+    /**
+     * Executor yang juga memegang izin Accounting (mis. staf GA) mengisi Status PO
+     * di form Proses, menggantikan tahap Accounting yang terpisah.
+     */
+    public function fillsPoWhileProcessing(?User $actor, ItemRequest $request): bool
+    {
+        return $actor !== null
+            && (bool) $request->type?->requires_accounting_approval
+            && $actor->can('ApproveAccounting:ItemRequest');
     }
 
     /**

@@ -29,6 +29,8 @@ class SumoModuleRolesTest extends TestCase
             }
         }
 
+        $this->assertFalse(Role::findByName('executor', 'web')->hasPermissionTo('ApproveAccounting:ItemRequest'), 'Izin PO dipegang role general_affair, bukan executor.');
+
         $requester = Role::findByName('requester', 'web');
 
         $this->assertFalse($requester->hasPermissionTo('Process:ItemRequest'));

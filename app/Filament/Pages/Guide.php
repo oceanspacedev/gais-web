@@ -45,7 +45,7 @@ class Guide extends Page
             'request' => [
                 ['actor' => 'pemohon', 'title' => 'Buat pengajuan', 'text' => 'Pilih tipe, isi barang dan jumlah, unggah lampiran bila tipenya mewajibkan. Kode otomatis REQ{id}. Maksimal 2 pengajuan terbuka per tipe per pemohon.'],
                 ['actor' => 'sistem', 'title' => 'Rantai persetujuan dibuat', 'text' => 'Empat baris approval dibuat otomatis: Accounting, Manager, Executor, dan Pemohon. Status awal: Menunggu.'],
-                ['actor' => 'accounting', 'title' => 'Accounting (bila tipe butuh)', 'text' => 'Mengisi status PO dan nomor PO lalu menyetujui. Tipe tanpa syarat Accounting melewati tahap ini.'],
+                ['actor' => 'accounting', 'title' => 'Accounting (bila tipe butuh)', 'text' => 'Mengisi status PO dan nomor PO lalu menyetujui. Staf GA (role general_affair) mengisinya sekalian di form Proses. Tipe tanpa syarat Accounting melewati tahap ini.'],
                 ['actor' => 'manager', 'title' => 'Manager menyetujui', 'text' => 'Jumlah disetujui otomatis sama dengan jumlah diminta bila kosong. Jumlah per barang bisa diubah di tab Barang.'],
                 ['actor' => 'executor', 'title' => 'Executor memproses', 'text' => 'Memilih keputusan: Diproses, Selesai, Dibatalkan, atau kembali ke Pending. Selesai dan Dibatalkan mencatat siapa dan kapan.'],
                 ['actor' => 'pemohon', 'title' => 'Pemohon konfirmasi', 'text' => 'Setelah barang diterima, pemohon menekan konfirmasi. Status menjadi Diterima dan pengajuan tertutup.'],

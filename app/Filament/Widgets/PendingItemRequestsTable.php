@@ -29,7 +29,7 @@ class PendingItemRequestsTable extends TableWidget
         return $table
             ->heading('Pengajuan Menunggu Executor')
             ->description('Yang paling lama menunggu ditampilkan lebih dulu.')
-            ->query(fn () => $workflow->scopeAwaitingExecutor(ItemRequestResource::getEloquentQuery())
+            ->query(fn () => $workflow->scopeAwaitingExecutor(ItemRequestResource::getEloquentQuery(), auth()->user())
                 ->with(['user', 'type', 'approvals', 'details.product'])
                 ->oldest('requested_at')
                 ->limit(5))
@@ -40,7 +40,7 @@ class PendingItemRequestsTable extends TableWidget
                 TextColumn::make('user.name')->label('Pemohon')->placeholder('-')->limit(24),
                 TextColumn::make('type.name')->label('Tipe'),
                 TextColumn::make('stage')->label('Tahap Ditunggu')->badge()->color('warning')
-                    ->state(fn (ItemRequest $record): string => $workflow->pendingStageBeforeExecutor($record)?->label() ?? 'Executor'),
+                    ->state(fn (ItemRequest $record): string => $workflow->pendingStageBeforeExecutor($record, auth()->user())?->label() ?? 'Executor'),
                 TextColumn::make('requested_at')->label('Diajukan')->dateTime('d/m/Y H:i')->description(fn (ItemRequest $record): string => $record->requested_at?->diffForHumans() ?? ''),
                 TextColumn::make('total')->label('Nilai')->state(fn (ItemRequest $record): string => Rupiah::full($record->grandTotal()))->alignEnd(),
                 TextColumn::make('client_status')->label('Status')->badge(),

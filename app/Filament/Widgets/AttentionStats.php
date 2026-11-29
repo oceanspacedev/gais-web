@@ -68,7 +68,7 @@ class AttentionStats extends StatsOverviewWidget
         $stats = [];
 
         if (ItemRequestResource::canViewAny()) {
-            $awaitingExecutor = (int) app(ItemRequestWorkflow::class)->scopeAwaitingExecutor(ItemRequestResource::getEloquentQuery())->count();
+            $awaitingExecutor = (int) app(ItemRequestWorkflow::class)->scopeAwaitingExecutor(ItemRequestResource::getEloquentQuery(), auth()->user())->count();
             $awaitingRequester = (int) ItemRequestResource::getEloquentQuery()->where('client_status', ItemRequestClientStatus::Closed->value)->count();
 
             $stats[] = self::stat('Pengajuan Menunggu Executor', $awaitingExecutor, 'belum diproses executor', Heroicon::OutlinedShoppingCart, 'warning',
