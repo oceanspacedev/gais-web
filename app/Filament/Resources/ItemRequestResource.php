@@ -299,7 +299,7 @@ class ItemRequestResource extends Resource
                 Filter::make('awaiting_executor')
                     ->label('Belum diproses executor')
                     ->toggle()
-                    ->query(fn (Builder $query): Builder => $workflow->scopeAwaitingExecutor($query)),
+                    ->query(fn (Builder $query): Builder => $workflow->scopeAwaitingExecutor($query, auth()->user())),
                 Filter::make('requested_at')
                     ->schema([
                         DatePicker::make('from')->label('Dari tanggal')->native(false),
@@ -362,8 +362,11 @@ class ItemRequestResource extends Resource
                 ->color('warning')
                 ->modalHeading('Status PO')
                 ->modalWidth('md')
+                // Executor yang juga pemegang izin Accounting (staf GA) mengisi PO di form
+                // Proses, jadi tombol terpisah ini hanya untuk Accounting murni.
                 ->visible(fn (ItemRequest $record) => ($user()?->can('approveAccounting', ItemRequest::class) ?? false)
                     && (bool) $record->type?->requires_accounting_approval
+                    && ! ($user()?->can('process', ItemRequest::class) ?? false)
                     && ! in_array($record->client_status, [ItemRequestClientStatus::Accepted, ItemRequestClientStatus::Cancelled], true))
                 ->form(fn (ItemRequest $record): array => [
                     Toggle::make('po_status')->label('PO sudah diterbitkan')->default($record->po_status),
@@ -394,14 +397,31 @@ class ItemRequestResource extends Resource
                 ->modalHeading('Proses pengajuan')
                 ->modalWidth('md')
                 ->visible(fn (ItemRequest $record) => ($user()?->can('process', ItemRequest::class) ?? false)
-                    && $workflow->executorMayProcess($record)
+                    && $workflow->executorMayProcess($record, $user())
                     && ! in_array($record->client_status, [ItemRequestClientStatus::Accepted], true))
                 ->form(fn (ItemRequest $record): array => [
                     Radio::make('decision')->label('Keputusan')->options(ItemRequestExecutorDecision::class)->default(static::defaultDecision($record))->required(),
+                    Toggle::make('po_status')
+                        ->label('PO sudah diterbitkan')
+                        ->helperText('Menggantikan tahap Accounting: Status PO diisi sekalian di sini.')
+                        ->default($record->po_status)
+                        ->visible($workflow->fillsPoWhileProcessing($user(), $record)),
+                    TextInput::make('po_number')
+                        ->label('Nomor PO')
+                        ->default($record->po_number)
+                        ->maxLength(255)
+                        ->visible($workflow->fillsPoWhileProcessing($user(), $record)),
                     Textarea::make('notes')->label('Catatan')->default($record->notes)->rows(3),
                 ])
                 ->action(fn (ItemRequest $record, array $data) => static::runWorkflow(
-                    fn () => $workflow->process($record, $user(), ($data['decision'] instanceof ItemRequestExecutorDecision ? $data['decision'] : ItemRequestExecutorDecision::from($data['decision'])), $data['notes'] ?? null),
+                    fn () => $workflow->process(
+                        $record,
+                        $user(),
+                        ($data['decision'] instanceof ItemRequestExecutorDecision ? $data['decision'] : ItemRequestExecutorDecision::from($data['decision'])),
+                        $data['notes'] ?? null,
+                        array_key_exists('po_status', $data) ? (bool) $data['po_status'] : null,
+                        $data['po_number'] ?? null,
+                    ),
                     'Status pengajuan diperbarui.',
                 )),
 

@@ -15,6 +15,7 @@ use App\Models\Product;
 use App\Models\User;
 use App\Services\ItemRequestWorkflow;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class ItemRequestWorkflowTest extends TestCase
@@ -164,6 +165,33 @@ class ItemRequestWorkflowTest extends TestCase
 
         $this->expectException(ItemRequestException::class);
         $this->workflow->process($request, $this->staff, ItemRequestExecutorDecision::Pending);
+    }
+
+    public function test_executor_with_accounting_permission_fills_po_while_processing(): void
+    {
+        $request = $this->workflow->create($this->requester, ['item_request_type_id' => $this->asset->id, 'request_file' => 'item-requests/form.pdf']);
+
+        try {
+            $this->workflow->process($request, $this->staff, ItemRequestExecutorDecision::Closed, 'tanpa izin PO');
+            $this->fail('Executor tanpa izin Accounting seharusnya menunggu tahap Accounting.');
+        } catch (ItemRequestException $exception) {
+            $this->assertStringContainsString('Accounting', $exception->getMessage());
+        }
+
+        $this->staff->givePermissionTo(Permission::findOrCreate('ApproveAccounting:ItemRequest', 'web'));
+        $this->staff->refresh();
+
+        $this->assertTrue($this->workflow->executorMayProcess($request, $this->staff));
+        $this->assertFalse($this->workflow->executorMayProcess($request), 'Tanpa pelaku, tahap Accounting tetap ditunggu.');
+
+        $this->workflow->process($request, $this->staff, ItemRequestExecutorDecision::Closed, 'beres', true, 'PO-1');
+
+        $request->refresh()->load('approvals');
+        $this->assertTrue($request->po_status);
+        $this->assertSame('PO-1', $request->po_number);
+        $this->assertTrue($request->isApproved(ItemRequestApprovalType::Accounting));
+        $this->assertTrue($request->isApproved(ItemRequestApprovalType::Executor));
+        $this->assertSame(ItemRequestClientStatus::Closed, $request->client_status);
     }
 
     public function test_cancel_and_change_applicant_are_logged(): void

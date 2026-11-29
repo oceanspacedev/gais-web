@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ItemRequestApprovalType as ApprovalType;
 use App\Enums\ItemRequestExecutorDecision;
 use App\Filament\Resources\ItemRequestResource;
 use App\Filament\Resources\ItemRequestResource\Pages\CreateItemRequest;
@@ -172,6 +173,46 @@ class ItemRequestResourceTest extends TestCase
         Livewire::test(ViewItemRequest::class, ['record' => $request->getRouteKey()])
             ->assertOk()
             ->assertActionVisible('process');
+    }
+
+    public function test_general_affair_fills_po_while_processing_instead_of_waiting_for_accounting(): void
+    {
+        $asset = ItemRequestType::create(['name' => 'ASSET-ui', 'requires_attachment' => true, 'requires_accounting_approval' => true]);
+        $requester = $this->userWithRole('requester', ['division_id' => Division::create(['name' => 'TOKO-ui-aset'])->id]);
+        $request = app(ItemRequestWorkflow::class)->create($requester, ['item_request_type_id' => $asset->id, 'request_file' => 'item-requests/form.pdf']);
+        $staff = $this->userWithRole('general_affair', ['business_entity_id' => $requester->business_entity_id]);
+        $accounting = $this->userWithRole('accounting', ['business_entity_id' => $requester->business_entity_id]);
+
+        // Accounting murni tetap memakai tombol Status PO sendiri.
+        $this->actingAs($accounting);
+        Livewire::test(ViewItemRequest::class, ['record' => $request->getRouteKey()])
+            ->assertOk()
+            ->assertActionVisible('statusPo')
+            ->assertActionHidden('process');
+
+        // Staf GA: pengajuan belum ber-PO sudah masuk antreannya dan PO diisi di form Proses.
+        $this->actingAs($staff);
+        $this->assertSame(1, app(ItemRequestWorkflow::class)->scopeAwaitingExecutor(ItemRequest::query()->whereKey($request->id), $staff)->count());
+        $this->assertSame(0, app(ItemRequestWorkflow::class)->scopeAwaitingExecutor(ItemRequest::query()->whereKey($request->id))->count());
+
+        Livewire::test(ViewItemRequest::class, ['record' => $request->getRouteKey()])
+            ->assertOk()
+            ->assertActionHidden('statusPo')
+            ->assertActionVisible('process')
+            ->callAction('process', [
+                'decision' => ItemRequestExecutorDecision::Processed->value,
+                'po_status' => true,
+                'po_number' => 'PO-GA-1',
+                'notes' => 'dipesan',
+            ])
+            ->assertNotified();
+
+        $request->refresh()->load('approvals');
+        $this->assertTrue($request->po_status);
+        $this->assertSame('PO-GA-1', $request->po_number);
+        $this->assertTrue($request->isApproved(ApprovalType::Accounting));
+        $this->assertSame($staff->id, $request->approvals->firstWhere('approval_type', ApprovalType::Accounting)->approved_by_user_id);
+        $this->assertTrue($request->isApproved(ApprovalType::Executor));
     }
 
     private function userWithRole(string $role, array $attributes = []): User
