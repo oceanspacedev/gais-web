@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Auth\Pages\EmailLogin;
+use App\Filament\Pages\Auth\Login;
 use App\Mail\EmailLoginMail;
 use App\Models\EmailOtp;
 use App\Models\User;
@@ -14,6 +15,7 @@ use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
@@ -22,10 +24,13 @@ use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Livewire\Mechanisms\ComponentRegistry;
 use Symfony\Component\Mailer\Exception\TransportException;
+use Tests\Concerns\AssertsRememberedLogin;
 use Tests\TestCase;
 
 class EmailOtpLoginTest extends TestCase
 {
+    use AssertsRememberedLogin;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -195,6 +200,86 @@ class EmailOtpLoginTest extends TestCase
             ->assertHasNoFormErrors()->assertRedirect(Filament::getUrl());
 
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_email_code_login_remembers_the_user_by_default_across_a_browser_restart(): void
+    {
+        $user = $this->registeredUser();
+
+        $component = Livewire::test(EmailLogin::class)
+            ->assertSee('Ingat saya')
+            ->assertSet('data.remember', true)
+            ->fillForm(['email' => 'budi@example.test'])
+            ->call('send')
+            ->assertSet('data.remember', true);
+
+        $component->set('data.otp', $this->sentMail()->otp)
+            ->call('verify')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(Filament::getUrl());
+
+        $this->assertStaysSignedInAfterBrowserRestart($user);
+    }
+
+    public function test_email_code_login_without_ingat_saya_ends_with_the_session(): void
+    {
+        $this->registeredUser();
+
+        Livewire::test(EmailLogin::class)
+            ->fillForm(['email' => 'budi@example.test', 'remember' => false])
+            ->call('send')
+            ->assertSet('data.remember', false)
+            ->set('data.otp', $this->sentMail()->otp)
+            ->call('verify')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(Filament::getUrl());
+
+        $this->assertNotRemembered();
+    }
+
+    public function test_magic_link_login_is_remembered_across_a_browser_restart(): void
+    {
+        $user = $this->registeredUser();
+        $this->requestCode();
+
+        Livewire::test(EmailLogin::class, ['token' => $this->tokenFrom($this->sentMail())])
+            ->call('consumeMagicLink')
+            ->assertRedirect(Filament::getUrl());
+
+        $this->assertStaysSignedInAfterBrowserRestart($user);
+    }
+
+    public function test_password_login_ticks_ingat_saya_by_default_and_survives_a_browser_restart(): void
+    {
+        $this->assertSame(Login::class, filament()->getPanel('admin')->getLoginRouteAction());
+
+        $user = $this->registeredUser();
+        $user->forceFill(['username' => 'budi', 'password' => Hash::make('secret123')])->save();
+
+        Livewire::test(Login::class)
+            ->assertSee('Ingat saya')
+            ->assertSet('data.remember', true)
+            ->fillForm(['login' => 'budi', 'password' => 'secret123'])
+            ->call('authenticate')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(Filament::getUrl());
+
+        $this->assertStaysSignedInAfterBrowserRestart($user);
+    }
+
+    public function test_password_login_by_email_without_ingat_saya_ends_with_the_session(): void
+    {
+        $user = $this->registeredUser();
+        $user->forceFill(['password' => Hash::make('secret123')])->save();
+
+        Livewire::test(Login::class)
+            ->fillForm(['login' => 'budi@example.test', 'password' => 'secret123', 'remember' => false])
+            ->call('authenticate')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(Filament::getUrl());
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertNotRemembered();
     }
 
     public function test_opening_the_magic_link_does_not_consume_it(): void

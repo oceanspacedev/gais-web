@@ -17,10 +17,13 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Session;
 use Livewire\Livewire;
+use Tests\Concerns\AssertsRememberedLogin;
 use Tests\TestCase;
 
 class PhoneOtpLoginTest extends TestCase
 {
+    use AssertsRememberedLogin;
+
     private RecordingLoginGateway $gateway;
 
     protected function setUp(): void
@@ -143,6 +146,39 @@ class PhoneOtpLoginTest extends TestCase
         $this->assertNull($user->fresh()->email_verified_at);
         $this->assertSame(1, User::count());
         $this->assertSame('6281234567890', $this->gateway->messages[0]['phone']);
+    }
+
+    public function test_phone_otp_login_remembers_the_user_by_default_across_a_browser_restart(): void
+    {
+        $user = $this->registeredUser();
+
+        $component = Livewire::test(PhoneLogin::class)
+            ->assertSee('Ingat saya')
+            ->assertSet('data.remember', true)
+            ->fillForm(['phone' => '0812-3456-7890'])
+            ->call('send')
+            ->assertSet('data.remember', true);
+
+        $component->set('data.otp', $this->code())->call('verify')
+            ->assertHasNoFormErrors()->assertRedirect(Filament::getUrl());
+
+        $this->assertNotNull($user->fresh()->remember_token);
+        $this->assertStaysSignedInAfterBrowserRestart($user);
+    }
+
+    public function test_phone_otp_login_without_ingat_saya_ends_with_the_session(): void
+    {
+        $this->registeredUser();
+
+        Livewire::test(PhoneLogin::class)
+            ->fillForm(['phone' => '0812-3456-7890', 'remember' => false])
+            ->call('send')
+            ->assertSet('data.remember', false)
+            ->set('data.otp', $this->code())
+            ->call('verify')
+            ->assertHasNoFormErrors()->assertRedirect(Filament::getUrl());
+
+        $this->assertNotRemembered();
     }
 
     public function test_admin_edit_uses_a_single_whatsapp_field_for_contact_and_login(): void

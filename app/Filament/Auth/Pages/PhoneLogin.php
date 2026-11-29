@@ -95,7 +95,7 @@ class PhoneLogin extends SimplePage
 
         $this->otpChallengeId = $issued['challenge_id'];
         $this->awaitingOtp = true;
-        $this->form->fill(['phone' => $phone, 'otp' => null]);
+        $this->form->fill(['phone' => $phone, 'otp' => null, 'remember' => (bool) ($data['remember'] ?? false)]);
     }
 
     public function verify(WhatsAppOtpService $otpService): ?LoginResponse
@@ -123,7 +123,7 @@ class PhoneLogin extends SimplePage
         $phone = PhoneNumber::canonical($verified['phone'] ?? null);
         $this->otpChallengeId = null;
         $this->awaitingOtp = false;
-        $this->form->fill(['phone' => $phone, 'otp' => null]);
+        $this->form->fill(['phone' => $phone, 'otp' => null, 'remember' => (bool) ($data['remember'] ?? false)]);
 
         if ($phone === null || $phone !== PhoneNumber::canonical($data['phone'] ?? null)) {
             throw ValidationException::withMessages([
@@ -140,7 +140,8 @@ class PhoneLogin extends SimplePage
             ]);
         }
 
-        Filament::auth()->login($user, false);
+        // "Ingat saya" membuat cookie remember, jadi pengguna tetap masuk setelah browser atau laptop ditutup.
+        Filament::auth()->login($user, (bool) ($data['remember'] ?? false));
         session()->regenerate();
 
         return app(LoginResponse::class);
@@ -201,6 +202,7 @@ class PhoneLogin extends SimplePage
                 ->autocomplete('one-time-code')
                 ->autofocus()
                 ->visible(fn (): bool => $this->awaitingOtp),
+            EmailLogin::rememberFormComponent(),
         ]);
     }
 
