@@ -232,7 +232,7 @@ Menu dikelompokkan dalam 10 grup, urutannya diatur di `AdminPanelProvider::navig
 - **Resource:** `ItemRequestResource`, `ItemRequestLogResource`, `ItemRequestSettingResource`, `ItemRequestTypeResource`, `ProductResource`, `ProductCategoryResource`, `UnitTypeResource`
 - **Page:** `ScanItemRequestQr`, `ScanProductQr`
 - **Logika:** `ItemRequestWorkflow` (persetujuan atasan, accounting, executor), `ItemRequest::visibility()` (rule di `app/Access/ItemRequests`), `config/item-request.php`, `SumoQrLabelController`
-- **Ekspor:** `ItemRequestRecapExport` (Rekap per Divisi: pivot barang x divisi per area, tipe, rentang `requested_at`, dan filter status `ItemRequestRecapStatus`; jumlah = `COALESCE(qty_approved, qty_request)`) dan `ItemRequestMasterQrExport` (`id` detail, `nama_barang`, `pemohon` untuk cetak QR massal). Keduanya aksi header `ListItemRequests` dengan izin `Export:ItemRequest`, ditulis lewat maatwebsite/excel, dan memakai `ItemRequestResource::scopeToViewer()` supaya angkanya sama dengan daftar.
+- **Ekspor:** `ItemRequestRecapExport` (Rekap per Divisi: pivot barang x divisi per area, tipe, rentang `requested_at`, dan filter status `ItemRequestRecapStatus`; jumlah = `COALESCE(qty_approved, qty_request)`; baris = katalog `product_categories` yang namanya sama dengan tipe, urut id seperti sumo, lalu barang lain yang ikut diajukan; nol ditulis kosong) dan `ItemRequestMasterQrExport` (`id` detail, `nama_barang`, `pemohon` untuk cetak QR massal). Keduanya aksi header `ListItemRequests` dengan izin `Export:ItemRequest`, ditulis lewat maatwebsite/excel, dan memakai `ItemRequestResource::scopeToViewer()` supaya angkanya sama dengan daftar.
 - **Asal:** sumo-web. Setiap perubahan status dicatat di `item_request_logs`.
 
 ### Lapor Gangguan

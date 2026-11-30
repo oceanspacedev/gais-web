@@ -11,6 +11,7 @@ use App\Models\Division;
 use App\Models\ItemRequest;
 use App\Models\ItemRequestType;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\UnitType;
 use App\Models\User;
 use App\Services\ItemRequestMasterQrExport;
@@ -47,6 +48,10 @@ class ItemRequestExportTest extends TestCase
 
     private Product $pen;
 
+    private Product $envelope;
+
+    private Product $mirror;
+
     private User $alice;
 
     private User $bob;
@@ -78,8 +83,16 @@ class ItemRequestExportTest extends TestCase
 
         $rim = UnitType::create(['name' => 'Rim-rekap']);
         $this->type = ItemRequestType::create(['name' => 'ATK-rekap', 'requires_products' => true]);
-        $this->paper = Product::create(['name' => 'Kertas-rekap', 'price' => 50000, 'unit_type_id' => $rim->id]);
-        $this->pen = Product::create(['name' => 'Pulpen-rekap', 'price' => 2500]);
+
+        // Katalog tipe ATK-rekap = kategori bernama sama (beda huruf besar tidak masalah).
+        // Amplop dibuat terakhir dan tidak pernah diajukan: tetap tampil, urut id bukan nama.
+        $atk = ProductCategory::create(['name' => 'atk-rekap']);
+        $asset = ProductCategory::create(['name' => 'Asset-rekap']);
+        $this->paper = Product::create(['name' => 'Kertas-rekap', 'price' => 50000, 'unit_type_id' => $rim->id, 'product_category_id' => $atk->id]);
+        $this->pen = Product::create(['name' => 'Pulpen-rekap', 'price' => 2500, 'product_category_id' => $atk->id]);
+        $this->envelope = Product::create(['name' => 'Amplop-rekap', 'product_category_id' => $atk->id]);
+        Product::create(['name' => 'Dihapus-rekap', 'price' => 1000, 'product_category_id' => $atk->id])->delete();
+        $this->mirror = Product::create(['name' => 'Cermin-rekap', 'price' => 30000, 'product_category_id' => $asset->id]);
 
         $this->alice = User::factory()->create(['name' => 'Alice Rekap', 'division_id' => $this->audit->id]);
         $this->bob = User::factory()->create(['name' => 'Bob Rekap', 'division_id' => $this->finance->id]);
@@ -89,7 +102,7 @@ class ItemRequestExportTest extends TestCase
         $this->seedRequests();
     }
 
-    public function test_recap_sums_effective_quantities_per_division_and_adds_footer_rows(): void
+    public function test_recap_lists_the_whole_catalog_in_sumo_order_with_blank_zeros_and_footer_rows(): void
     {
         $export = $this->recap();
 
@@ -100,38 +113,62 @@ class ItemRequestExportTest extends TestCase
 
         // Audit: Kertas disetujui 2 (diminta 3), Pulpen 10 tanpa persetujuan jumlah.
         // Finance: Kertas 5 dari pengajuan selesai; Pulpen 4 yang dibatalkan tidak ikut.
+        // Amplop tidak diajukan dan tanpa harga: barisnya tetap ada, selnya kosong.
         $this->assertSame([
             ['Kertas-rekap', 'Rim-rekap', 50000, 2, 5, 7, 350000],
-            ['Pulpen-rekap', null, 2500, 10, 0, 10, 25000],
+            ['Pulpen-rekap', null, 2500, 10, null, 10, 25000],
+            ['Amplop-rekap', null, null, null, null, null, null],
             [ItemRequestRecapExport::TOTAL_ITEMS_LABEL, null, null, 12, 5, 17, null],
             [ItemRequestRecapExport::TOTAL_COST_LABEL, null, null, 125000, 250000, null, 375000],
         ], $export->array());
     }
 
+    public function test_recap_appends_requested_products_outside_the_catalog_below_it(): void
+    {
+        $this->request($this->bob, [[$this->mirror, 1, null]]);
+
+        $retired = Product::create(['name' => 'Lama-rekap', 'price' => 4000]);
+        $this->request($this->alice, [[$retired, 3, null]]);
+        $retired->delete();
+
+        $this->assertSame([
+            ['Kertas-rekap', 'Rim-rekap', 50000, 2, 5, 7, 350000],
+            ['Pulpen-rekap', null, 2500, 10, null, 10, 25000],
+            ['Amplop-rekap', null, null, null, null, null, null],
+            ['Cermin-rekap', null, 30000, null, 1, 1, 30000],
+            ['Lama-rekap', null, 4000, 3, null, 3, 12000],
+            [ItemRequestRecapExport::TOTAL_ITEMS_LABEL, null, null, 15, 6, 21, null],
+            [ItemRequestRecapExport::TOTAL_COST_LABEL, null, null, 137000, 280000, null, 417000],
+        ], $this->recap()->array());
+    }
+
     public function test_recap_status_filter_follows_the_sumo_semantics(): void
     {
         $this->assertSame(
-            ['Kertas-rekap' => [2, 0], 'Pulpen-rekap' => [10, 0]],
+            ['Kertas-rekap' => [2, null], 'Pulpen-rekap' => [10, null]],
             $this->quantities(ItemRequestRecapStatus::AwaitingExecutor),
         );
-        $this->assertSame(['Kertas-rekap' => [0, 5]], $this->quantities(ItemRequestRecapStatus::ProcessedByExecutor));
-        $this->assertSame(['Pulpen-rekap' => [0, 4]], $this->quantities(ItemRequestRecapStatus::Cancelled));
-        $this->assertSame(['Kertas-rekap' => [0, 5]], $this->quantities(ItemRequestRecapStatus::Closed));
+        $this->assertSame(['Kertas-rekap' => [null, 5]], $this->quantities(ItemRequestRecapStatus::ProcessedByExecutor));
+        $this->assertSame(['Pulpen-rekap' => [null, 4]], $this->quantities(ItemRequestRecapStatus::Cancelled));
+        $this->assertSame(['Kertas-rekap' => [null, 5]], $this->quantities(ItemRequestRecapStatus::Closed));
     }
 
     public function test_recap_only_counts_requests_the_viewer_may_see(): void
     {
         // Tanpa izin lihat semua, Bob hanya melihat pengajuannya sendiri.
-        $this->assertSame(['Kertas-rekap' => [0, 5]], $this->quantities(viewer: $this->bob));
+        $this->assertSame(['Kertas-rekap' => [null, 5]], $this->quantities(viewer: $this->bob));
     }
 
-    public function test_recap_without_matching_requests_still_has_division_columns_and_footer(): void
+    public function test_recap_without_matching_requests_still_has_the_catalog_and_footer(): void
     {
         $export = $this->recap(from: now()->addYear()->startOfMonth(), until: now()->addYear()->endOfMonth());
 
         $this->assertSame([
-            [ItemRequestRecapExport::TOTAL_ITEMS_LABEL, null, null, 0, 0, 0, null],
-            [ItemRequestRecapExport::TOTAL_COST_LABEL, null, null, 0, 0, null, 0],
+            ['Kertas-rekap', 'Rim-rekap', 50000, null, null, null, null],
+            ['Pulpen-rekap', null, 2500, null, null, null, null],
+            ['Amplop-rekap', null, null, null, null, null, null],
+            [ItemRequestRecapExport::TOTAL_ITEMS_LABEL, null, null, null, null, null, null],
+            [ItemRequestRecapExport::TOTAL_COST_LABEL, null, null, null, null, null, null],
         ], $export->array());
     }
 
@@ -281,9 +318,10 @@ class ItemRequestExportTest extends TestCase
     }
 
     /**
-     * Jumlah per divisi (Audit, Finance) per barang, tanpa baris footer.
+     * Jumlah per divisi (Audit, Finance) per barang yang punya jumlah, tanpa
+     * baris footer dan tanpa baris katalog yang kosong.
      *
-     * @return array<string, list<int|float>>
+     * @return array<string, list<int|float|null>>
      */
     private function quantities(ItemRequestRecapStatus $status = ItemRequestRecapStatus::NotCancelled, ?User $viewer = null): array
     {
@@ -291,7 +329,9 @@ class ItemRequestExportTest extends TestCase
         $quantities = [];
 
         foreach ($rows as $row) {
-            $quantities[$row[0]] = [$row[3], $row[4]];
+            if ($row[3] !== null || $row[4] !== null) {
+                $quantities[$row[0]] = [$row[3], $row[4]];
+            }
         }
 
         return $quantities;

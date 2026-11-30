@@ -26,9 +26,14 @@ use Maatwebsite\Excel\Concerns\WithTitle;
  * Rekap per Divisi (sumo: RequestExport): pivot Barang x Divisi untuk satu
  * area, satu tipe pengajuan, dan rentang tanggal pengajuan. Jumlah memakai
  * qty_approved bila sudah diisi, kalau belum qty_request; divisi diambil dari
- * divisi pemohon saat ini. Baris barang adalah barang yang muncul pada pengajuan
- * yang cocok (sumo memakai kategori barang yang id-nya kebetulan sama dengan id
- * tipe pengajuan; di GAIS keduanya tidak terikat).
+ * divisi pemohon saat ini.
+ *
+ * Tata letaknya sama dengan sumo supaya kolom divisi bisa langsung di-copy ke
+ * rekap lama: baris barang adalah seluruh katalog kategori barang yang namanya
+ * sama dengan tipe pengajuan (ATK → kategori ATK), urut id, termasuk yang tidak
+ * diajukan; angka nol ditulis sebagai sel kosong. Barang yang diajukan tapi di
+ * luar katalog itu (kategori lain atau sudah dihapus) ditambahkan di bawah
+ * katalog supaya totalnya tetap utuh; sumo membuangnya.
  *
  * Hanya pengajuan yang boleh dilihat $viewer (aturan ItemRequestResource) yang
  * dihitung, jadi angkanya sama dengan yang tampil di daftar.
@@ -118,10 +123,10 @@ final class ItemRequestRecapExport implements FromArray, ShouldAutoSize, WithHea
             $rows[] = [
                 $product->name,
                 $product->unitType?->name,
-                self::number($price),
-                ...array_map(self::number(...), $quantities),
-                self::number($totalItems),
-                self::number($totalItems * $price),
+                self::cell($price),
+                ...array_map(self::cell(...), $quantities),
+                self::cell($totalItems),
+                self::cell($totalItems * $price),
             ];
         }
 
@@ -129,8 +134,8 @@ final class ItemRequestRecapExport implements FromArray, ShouldAutoSize, WithHea
             self::TOTAL_ITEMS_LABEL,
             null,
             null,
-            ...array_map(self::number(...), array_values($itemsByDivision)),
-            self::number(array_sum($itemsByDivision)),
+            ...array_map(self::cell(...), array_values($itemsByDivision)),
+            self::cell(array_sum($itemsByDivision)),
             null,
         ];
 
@@ -138,9 +143,9 @@ final class ItemRequestRecapExport implements FromArray, ShouldAutoSize, WithHea
             self::TOTAL_COST_LABEL,
             null,
             null,
-            ...array_map(self::number(...), array_values($costByDivision)),
+            ...array_map(self::cell(...), array_values($costByDivision)),
             null,
-            self::number(array_sum($costByDivision)),
+            self::cell(array_sum($costByDivision)),
         ];
 
         return $rows;
@@ -161,8 +166,9 @@ final class ItemRequestRecapExport implements FromArray, ShouldAutoSize, WithHea
     }
 
     /**
-     * Barang yang muncul pada pengajuan yang cocok, urut nama. Barang yang sudah
-     * dihapus tetap ikut karena jumlahnya sudah tercatat.
+     * Katalog barang aktif di kategori yang namanya sama dengan tipe pengajuan,
+     * urut id seperti sumo, lalu barang lain yang ikut diajukan (kategori lain
+     * atau sudah dihapus), juga urut id.
      *
      * @return Collection<int, Product>
      */
@@ -172,17 +178,27 @@ final class ItemRequestRecapExport implements FromArray, ShouldAutoSize, WithHea
             return $this->products;
         }
 
-        $productIds = collect(array_keys($this->totals()))
-            ->map(fn (string $key): int => (int) Str::before($key, ':'))
-            ->unique()
-            ->all();
-
-        return $this->products = Product::withTrashed()
+        $catalog = Product::query()
             ->with('unitType')
-            ->whereKey($productIds)
-            ->orderBy('name')
+            ->whereHas('category', fn (Builder $category): Builder => $category
+                ->withoutTrashed()
+                ->whereRaw('LOWER(TRIM(product_categories.name)) = ?', [Str::lower(trim($this->type->name))]))
             ->orderBy('id')
             ->get();
+
+        $requestedIds = collect(array_keys($this->totals()))
+            ->map(fn (string $key): int => (int) Str::before($key, ':'))
+            ->unique()
+            ->diff($catalog->modelKeys())
+            ->all();
+
+        $others = $requestedIds === [] ? new Collection : Product::withTrashed()
+            ->with('unitType')
+            ->whereKey($requestedIds)
+            ->orderBy('id')
+            ->get();
+
+        return $this->products = $catalog->concat($others);
     }
 
     /**
@@ -271,11 +287,16 @@ final class ItemRequestRecapExport implements FromArray, ShouldAutoSize, WithHea
     }
 
     /**
-     * Angka bulat ditulis tanpa desimal supaya sel Excel tidak menampilkan 3.0.
+     * Nol jadi sel kosong seperti sumo; angka bulat ditulis tanpa desimal
+     * supaya sel Excel tidak menampilkan 3.0.
      */
-    private static function number(float $value): int|float
+    private static function cell(float $value): int|float|null
     {
         $rounded = round($value, 2);
+
+        if ($rounded == 0) {
+            return null;
+        }
 
         return floor($rounded) === $rounded ? (int) $rounded : $rounded;
     }
