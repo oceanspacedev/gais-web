@@ -215,7 +215,7 @@ class AssetResource extends Resource
         return (bool) self::findCustomAttribute($customAttributeId)?->required;
     }
 
-    protected static function prepareAttributeRelationshipData(array $data): array
+    protected static function prepareAttributeRelationshipData(array $data, ?AssetAttribute $existing = null): array
     {
         $customAttribute = self::findCustomAttribute($data['custom_attribute_id'] ?? null);
 
@@ -226,12 +226,33 @@ class AssetResource extends Resource
                 $documentPath = reset($documentPath) ?: null;
             }
 
-            $data['attribute_value'] = AssetAttribute::documentValue([
+            $previous = $existing && (int) $existing->custom_attribute_id === (int) $customAttribute->id
+                ? $existing->documentPayload()
+                : [];
+
+            // FileUpload membuang path yang berkasnya tidak terbaca di disk saat form dibuka,
+            // jadi lampiran kosong di sini belum tentu dihapus pengguna. Jangan sampai hilang.
+            $documentPath = $documentPath ?: ($previous['document_path'] ?? null);
+
+            $value = [
                 'expires_at' => $data['document_expires_at'] ?? null,
                 'document_number' => $data['document_number'] ?? null,
                 'document_path' => $documentPath,
                 'notes' => $data['document_notes'] ?? null,
-            ]);
+            ];
+
+            // Simpan aset biasa (mis. ganti lokasi) bukan pembaruan dokumen: tanggal
+            // pembaruan hanya maju kalau isi dokumennya memang berubah.
+            $unchanged = $previous !== []
+                && ($previous['expires_at'] ?? null) === $value['expires_at']
+                && ($previous['document_number'] ?? null) === $value['document_number']
+                && ($previous['document_path'] ?? null) === $value['document_path'];
+
+            if ($unchanged && filled($previous['renewed_at'] ?? null)) {
+                $value['renewed_at'] = $previous['renewed_at'];
+            }
+
+            $data['attribute_value'] = AssetAttribute::documentValue($value);
         } else {
             $data['attribute_value'] = match ($customAttribute?->type) {
                 CustomAssetAttribute::TYPE_TEXT => $data['value_text'] ?? null,
@@ -604,7 +625,9 @@ class AssetResource extends Resource
                                     ->label(__('Atribut'))
                                     ->options(function (callable $get) {
                                         $categoryId = $get('../../category_id');
-                                        $selectedId = $get('../custom_attribute_id');
+                                        $selectedId = $get('custom_attribute_id');
+                                        $options = [];
+
                                         if ($categoryId) {
                                             $categoryId = is_array($categoryId) ? $categoryId : [$categoryId];
                                             // Ambil atribut yang sudah dipilih di semua entri repeater
@@ -614,13 +637,19 @@ class AssetResource extends Resource
                                                 ->toArray();
 
                                             // Filter atribut yang sesuai dengan kategori dan belum dipilih
-                                            return array_diff_key(
+                                            $options = array_diff_key(
                                                 self::attributeOptionsForCategories($categoryId),
                                                 array_flip(array_map('intval', $selectedAttributes)),
                                             );
                                         }
 
-                                        return [];
+                                        // Atribut yang sudah terpasang tetap jadi pilihan walau sudah nonaktif
+                                        // atau beda kategori; kalau tidak, tampil sebagai angka dan simpan ditolak.
+                                        if (filled($selectedId) && ($selected = self::findCustomAttribute($selectedId))) {
+                                            $options[$selected->id] = $selected->name;
+                                        }
+
+                                        return $options;
                                     })
                                     ->live()
                                     ->searchable()
@@ -708,7 +737,12 @@ class AssetResource extends Resource
                                     ->maxSize(4096)
                                     ->acceptedFileTypes(['application/pdf', 'image/*'])
                                     ->helperText('Upload PDF/JPG/PNG sebagai bukti pembaruan dokumen.')
-                                    ->required(fn (callable $get) => self::attributeUsesType($get('custom_attribute_id'), CustomAssetAttribute::TYPE_DOCUMENT_EXPIRY))
+                                    // Wajib hanya untuk atribut dokumen baru. Hampir semua atribut dokumen lama
+                                    // (hasil sinkron audit) belum punya lampiran; mewajibkannya di sini membuat
+                                    // aset tidak bisa diedit sama sekali. Pembaruan dokumen tetap wajib lampiran
+                                    // lewat aksi "Perbarui Dokumen".
+                                    ->required(fn (callable $get, $record): bool => self::attributeUsesType($get('custom_attribute_id'), CustomAssetAttribute::TYPE_DOCUMENT_EXPIRY)
+                                        && ! ($record instanceof AssetAttribute && $record->exists))
                                     ->columnSpan(2)
                                     ->visible(fn (callable $get) => self::attributeUsesType($get('custom_attribute_id'), CustomAssetAttribute::TYPE_DOCUMENT_EXPIRY)),
 
@@ -729,16 +763,13 @@ class AssetResource extends Resource
                             ->columnSpan(2)
                             ->visible(fn (callable $get) => $get('category_id') !== null)
                             ->mutateRelationshipDataBeforeCreateUsing(fn (array $data): array => self::prepareAttributeRelationshipData($data))
-                            ->mutateRelationshipDataBeforeSaveUsing(fn (array $data): array => self::prepareAttributeRelationshipData($data))
-                            ->afterStateHydrated(function ($state, callable $set, $record) {
-                                if ($record && $record->attributes) {
-                                    $state = [];
-                                    foreach ($record->attributes as $attribute) {
-                                        $state[] = self::attributeFormState($attribute);
-                                    }
-                                    $set('attributes', $state);
-                                }
-                            }),
+                            ->mutateRelationshipDataBeforeSaveUsing(fn (array $data, AssetAttribute $record): array => self::prepareAttributeRelationshipData($data, $record))
+                            // Isi lewat hook relasi, bukan $set() di afterStateHydrated: $set() membuang
+                            // kunci `record-{id}` (semua atribut jadi dihapus lalu dibuat ulang saat simpan)
+                            // dan melewati hidrasi FileUpload (lampiran jadi string → error 500 saat validasi).
+                            ->mutateRelationshipDataBeforeFillUsing(
+                                fn (array $data): array => self::attributeFormState((new AssetAttribute)->forceFill($data)),
+                            ),
 
                         // Penjelasan per isian ada di ikon (i) supaya baris tidak memanjang.
                         Section::make('Kondisi & NBH')
