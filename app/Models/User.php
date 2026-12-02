@@ -91,6 +91,18 @@ class User extends Authenticatable implements FilamentUser, HasName
         'login_disabled_at' => 'datetime',
     ];
 
+    /**
+     * Laravel 13 only restores a remember-me cookie when the password is a
+     * string. OTP accounts often have no password; an empty string keeps the
+     * cookie check working without inventing a password.
+     */
+    public function getAuthPassword(): string
+    {
+        $password = $this->{$this->getAuthPasswordName()};
+
+        return is_string($password) ? $password : '';
+    }
+
     protected static function booted(): void
     {
         // Kode dan magic link login email hanya berlaku untuk alamat saat kode diminta.

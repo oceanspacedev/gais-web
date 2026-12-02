@@ -913,7 +913,7 @@
             <section x-show="tab === 'developer'" x-cloak class="pg-body" style="padding-top: 0">
                 <div class="pg-block">
                     <h2>Untuk developer dan yang memegang server</h2>
-                    <p class="pg-lead">Laravel 12 dan Filament 4, MySQL, Redis untuk antrean (Horizon), PDF dengan DomPDF, notifikasi lewat gateway WhatsApp (WagHub).</p>
+                    <p class="pg-lead">Laravel 13 dan Filament 5, MySQL, Redis untuk antrean (Horizon), PDF dengan DomPDF, notifikasi lewat gateway WhatsApp (WagHub).</p>
                 </div>
 
                 <div class="pg-block">
@@ -955,7 +955,7 @@ php artisan serve       # panel di http://127.0.0.1:8000/admin
 npm run dev             # frontend
 php artisan horizon     # antrean (butuh Redis)
 php artisan schedule:work   # bila menguji pengingat</pre>
-                    <div class="pg-note pg-warn"><p>Aplikasi ini butuh PHP 8.4 atau lebih baru. Jangan pernah menjalankan <code>migrate:fresh</code>, <code>migrate:refresh</code>, atau <code>db:wipe</code> pada database berisi data. Test fitur memakai database dari <code>.env</code>, jadi arahkan ke database development.</p></div>
+                    <div class="pg-note pg-warn"><p>Aplikasi ini butuh PHP 8.3 atau lebih baru. Jangan pernah menjalankan <code>migrate:fresh</code>, <code>migrate:refresh</code>, atau <code>db:wipe</code> pada database berisi data. Test fitur memakai database dari <code>.env</code>, jadi arahkan ke database development.</p></div>
                 </div>
 
                 <div class="pg-block">

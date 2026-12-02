@@ -59,7 +59,8 @@ class NavigationGroupsTest extends TestCase
             ->get('/admin')
             ->assertOk()
             ->assertSee('OB / Kebersihan')
-            ->assertSee('sidebar-default-collapsed-groups', false);
+            ->assertSee('sidebar-collapsed-groups', false)
+            ->assertSee('[\u0022Pengaturan\u0022]', false);
     }
 
     /**

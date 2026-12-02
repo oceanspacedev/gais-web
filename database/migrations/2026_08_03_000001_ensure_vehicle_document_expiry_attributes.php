@@ -15,6 +15,7 @@ return new class extends Migration
         }
 
         $categoryIds = Category::query()
+            ->withoutGlobalScopes()
             ->whereIn('name', ['MOBIL', 'MOTOR'])
             ->pluck('id')
             ->map(fn ($id) => (int) $id)

@@ -9,7 +9,7 @@ use App\Services\WhatsAppGateway;
 use Filament\Facades\Filament;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -402,7 +402,7 @@ class PhoneOtpLoginTest extends TestCase
         preg_match('/wire:snapshot="([^"]+)"/', $html, $matches);
         $snapshot = html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5);
 
-        $this->postJson('/livewire/update', [
+        $this->withHeader('X-Livewire', 'true')->postJson(app('livewire')->getUpdateUri(), [
             'components' => [[
                 'snapshot' => $snapshot,
                 'updates' => ['data.phone' => '081234567890'],
@@ -418,7 +418,7 @@ class PhoneOtpLoginTest extends TestCase
         $route = app('router')->getRoutes()->getByName('phone-login');
         $middleware = app('router')->gatherRouteMiddleware($route);
 
-        foreach ([EncryptCookies::class, StartSession::class, VerifyCsrfToken::class] as $class) {
+        foreach ([EncryptCookies::class, StartSession::class, PreventRequestForgery::class] as $class) {
             $this->assertSame(1, collect($middleware)->filter(
                 fn (string $candidate): bool => is_a($candidate, $class, true),
             )->count());
