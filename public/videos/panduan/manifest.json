@@ -1,0 +1,1298 @@
+{
+  "area": {
+    "title": "Menambah area",
+    "duration": 27,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Area, lalu klik tombol Buat"
+      },
+      {
+        "t": 14.2,
+        "label": "Isi nama area"
+      },
+      {
+        "t": 18.1,
+        "label": "Klik Buat; area dipilih saat membuat divisi"
+      }
+    ]
+  },
+  "aset-daftar": {
+    "title": "Mencari aset dan melihat detailnya",
+    "duration": 29,
+    "chapters": [
+      {
+        "t": 1,
+        "label": "Buka menu Aset"
+      },
+      {
+        "t": 11.2,
+        "label": "Ketik nama, plat nomor, serial number, atau IMEI di kotak cari tabel"
+      },
+      {
+        "t": 16.5,
+        "label": "Klik baris aset untuk membuka detailnya"
+      },
+      {
+        "t": 22.8,
+        "label": "Gulir ke bawah: atribut khusus, pemegang, dan QR code"
+      }
+    ]
+  },
+  "aset-label-qr": {
+    "title": "Mencetak label QR dan melihat riwayatnya",
+    "duration": 46,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka detail aset dari menu Aset"
+      },
+      {
+        "t": 18.7,
+        "label": "Klik Label QR, lalu Download Label QR (PDF) untuk dicetak dan ditempel"
+      },
+      {
+        "t": 26.1,
+        "label": "Banyak aset sekaligus: centang di daftar Aset, lalu aksi massal Download Label QR"
+      },
+      {
+        "t": 28.7,
+        "label": "Buka menu History Label QR: siapa yang membuat, kapan, dan berapa aset"
+      },
+      {
+        "t": 36.4,
+        "label": "Klik Lihat untuk melihat daftar asetnya dan mengunduh ulang PDF-nya"
+      }
+    ]
+  },
+  "asuransi": {
+    "title": "Mencatat polis asuransi bangunan",
+    "duration": 67,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Asuransi Bangunan, lalu klik Buat"
+      },
+      {
+        "t": 13.1,
+        "label": "Isi nomor polis, tertanggung, kategori, cakupan, badan usaha, nilai dan premi"
+      },
+      {
+        "t": 46.2,
+        "label": "Isi periode polis dan nomor WhatsApp penerima pengingat"
+      },
+      {
+        "t": 59.2,
+        "label": "Klik Buat untuk menyimpan polis"
+      }
+    ]
+  },
+  "asuransi-kendaraan": {
+    "title": "Mencatat polis asuransi kendaraan",
+    "duration": 60,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Asuransi Kendaraan, lalu klik Buat"
+      },
+      {
+        "t": 16.3,
+        "label": "Pilih kendaraan (bisa dicari dengan plat nomor)"
+      },
+      {
+        "t": 22.6,
+        "label": "Isi nomor polis, tertanggung, badan usaha, dan jenis pertanggungan"
+      },
+      {
+        "t": 41.5,
+        "label": "Isi periode polis; pengingat WA memakai pengaturan asuransi"
+      },
+      {
+        "t": 51.9,
+        "label": "Klik Buat untuk menyimpan polis"
+      },
+      {
+        "t": 58.2,
+        "label": "Saat diperpanjang, catat lewat Tambah Pembaharuan di detail polis"
+      }
+    ]
+  },
+  "audit-csa": {
+    "title": "Audit stok (CSA): import Excel, laporan, terapkan koreksi",
+    "duration": 62,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Import & Laporan Audit, lalu klik Import Audit"
+      },
+      {
+        "t": 15.5,
+        "label": "Unduh format lewat Export Format CSA, isi jumlah fisik di Excel"
+      },
+      {
+        "t": 17.3,
+        "label": "Pilih jenis audit CSA dan badan usaha, unggah file Excel"
+      },
+      {
+        "t": 33.5,
+        "label": "Klik Buat; GAIS membandingkan stok fisik dengan catatan"
+      },
+      {
+        "t": 43.6,
+        "label": "Periksa selisih per barang"
+      },
+      {
+        "t": 49.4,
+        "label": "Klik 3. Terapkan Koreksi untuk menyesuaikan stok"
+      }
+    ]
+  },
+  "audit-kendaraan": {
+    "title": "Audit kendaraan: import Excel, laporan, terapkan koreksi",
+    "duration": 73,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Import & Laporan Audit, lalu klik Import Audit"
+      },
+      {
+        "t": 15.7,
+        "label": "Unduh format lewat Export Format Audit Kendaraan, isi hasil audit di Excel"
+      },
+      {
+        "t": 17.4,
+        "label": "Pilih jenis audit Kendaraan dan badan usaha, unggah file Excel"
+      },
+      {
+        "t": 34.7,
+        "label": "Klik Buat; GAIS membandingkan isi Excel dengan data aset"
+      },
+      {
+        "t": 44.9,
+        "label": "Periksa hasil per kendaraan: cocok, beda, atau belum tercatat"
+      },
+      {
+        "t": 50.6,
+        "label": "Klik 3. Terapkan Koreksi untuk memperbarui data aset"
+      },
+      {
+        "t": 61,
+        "label": "Kendaraan yang belum tercatat kini ada di menu Aset"
+      }
+    ]
+  },
+  "ba-pengalihan": {
+    "title": "Pengalihan: aset pindah ke pemegang lain",
+    "duration": 51,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Aset Transfer, lalu klik Buat"
+      },
+      {
+        "t": 13.5,
+        "label": "Pilih jenis Pengalihan, pemegang lama, dan penerima baru"
+      },
+      {
+        "t": 39.4,
+        "label": "Aset yang dipegang pemegang lama terisi otomatis"
+      },
+      {
+        "t": 41.1,
+        "label": "Klik Buat; pemegang aset berganti"
+      }
+    ]
+  },
+  "ba-pengembalian": {
+    "title": "Pengembalian: aset kembali ke stok",
+    "duration": 63,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Aset Transfer, lalu klik Buat"
+      },
+      {
+        "t": 14,
+        "label": "Pilih jenis Pengembalian, pemegang, dan staf GA yang menerima"
+      },
+      {
+        "t": 40.2,
+        "label": "Klik Buat untuk menyimpan BA"
+      },
+      {
+        "t": 49.1,
+        "label": "Di menu Aset, laptop kembali Tersedia tanpa pemegang"
+      }
+    ]
+  },
+  "ba-serah-terima": {
+    "title": "Serah terima: aset keluar dari stok",
+    "duration": 61,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Aset Transfer, lalu klik Buat"
+      },
+      {
+        "t": 14.5,
+        "label": "Pilih jenis Serah Terima, badan usaha, staf GA, dan penerima"
+      },
+      {
+        "t": 40.5,
+        "label": "Pilih aset yang diserahkan dan tulis perlengkapannya"
+      },
+      {
+        "t": 51.8,
+        "label": "Klik Buat; aset menjadi Digunakan oleh penerima"
+      }
+    ]
+  },
+  "badan-usaha-kop": {
+    "title": "Melengkapi kop surat badan usaha",
+    "duration": 45,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Badan Usaha; kolom Kop Surat menunjukkan yang belum lengkap"
+      },
+      {
+        "t": 11.3,
+        "label": "Klik Ubah pada badan usaha, lalu buka tab Kop Surat"
+      },
+      {
+        "t": 18.4,
+        "label": "Isi nama sesuai akta, alamat, telepon, dan email; pratinjau ikut berubah"
+      },
+      {
+        "t": 36.1,
+        "label": "Klik Simpan; kop ini dipakai di PDF BA dan berita acara"
+      }
+    ]
+  },
+  "barang": {
+    "title": "Menambah barang",
+    "duration": 45,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Barang, lalu klik tombol Buat"
+      },
+      {
+        "t": 14.4,
+        "label": "Isi nama, kode, harga, kategori, dan satuan barang"
+      },
+      {
+        "t": 35,
+        "label": "Klik Buat; barang bisa dipilih pemohon saat membuat pengajuan"
+      }
+    ]
+  },
+  "cakupan-asuransi": {
+    "title": "Menambah cakupan asuransi",
+    "duration": 27,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Cakupan Asuransi, lalu klik tombol Buat"
+      },
+      {
+        "t": 13.9,
+        "label": "Isi nama cakupan, mis. PAR, EQ, FLEXAS"
+      },
+      {
+        "t": 17.6,
+        "label": "Klik Buat; cakupan dipilih di form polis asuransi"
+      }
+    ]
+  },
+  "dasbor": {
+    "title": "Dasbor dan menu samping",
+    "duration": 14,
+    "chapters": [
+      {
+        "t": 1.2,
+        "label": "Dasbor merangkum antrean yang perlu ditindaklanjuti hari ini"
+      },
+      {
+        "t": 2.9,
+        "label": "Klik judul grup menu untuk menutup atau membukanya"
+      },
+      {
+        "t": 6.9,
+        "label": "Menu Panduan selalu ada untuk semua pengguna"
+      }
+    ]
+  },
+  "divisi": {
+    "title": "Menambah divisi dan alur persetujuannya",
+    "duration": 38,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Division, lalu klik tombol Buat"
+      },
+      {
+        "t": 14.4,
+        "label": "Isi nama divisi dan areanya"
+      },
+      {
+        "t": 23,
+        "label": "Pilih atasan penyetuju pengajuan (urut dari level 1)"
+      },
+      {
+        "t": 29.6,
+        "label": "Klik Buat; pengajuan anggota divisi ini menunggu persetujuan atasan tersebut"
+      }
+    ]
+  },
+  "gangguan-konfirmasi": {
+    "title": "Pelapor mengonfirmasi hasil",
+    "duration": 39,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka laporan yang sudah selesai dikerjakan"
+      },
+      {
+        "t": 20.3,
+        "label": "Klik Konfirmasi Selesai dan tulis ulasan"
+      },
+      {
+        "t": 29.6,
+        "label": "Klik Konfirmasi; laporan tertutup"
+      }
+    ]
+  },
+  "gangguan-lapor": {
+    "title": "Pelapor membuat laporan gangguan",
+    "duration": 53,
+    "chapters": [
+      {
+        "t": 1,
+        "label": "Buka menu Laporan Gangguan, lalu klik Lapor Gangguan"
+      },
+      {
+        "t": 12.1,
+        "label": "Pilih jenis gangguan, isi judul dan keterangannya"
+      },
+      {
+        "t": 24.6,
+        "label": "Unggah foto kerusakan (wajib)"
+      },
+      {
+        "t": 35.2,
+        "label": "Klik Buat untuk mengirim laporan"
+      }
+    ]
+  },
+  "gangguan-proses": {
+    "title": "Executor memproses laporan",
+    "duration": 56,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka laporan yang masuk dari menu Laporan Gangguan"
+      },
+      {
+        "t": 20.8,
+        "label": "Klik Proses (Executor), pilih status Selesai"
+      },
+      {
+        "t": 27.1,
+        "label": "Unggah foto hasil dan tulis hasil pengerjaan"
+      },
+      {
+        "t": 44.1,
+        "label": "Klik Kirim; pelapor tinggal mengonfirmasi"
+      },
+      {
+        "t": 49.7,
+        "label": "Foto sebelum dan sesudah tersimpan di laporan"
+      }
+    ]
+  },
+  "impor-sumo": {
+    "title": "Mengimpor data dari sumo",
+    "duration": 27,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka grup Pengaturan, lalu menu Impor Data Sumo; alurnya tertulis di atas tabel"
+      },
+      {
+        "t": 10.9,
+        "label": "Klik Unggah dump, lalu pilih file dump database sumo"
+      },
+      {
+        "t": 17.6,
+        "label": "Sistem memuatnya ke staging dan menjalankan uji coba; periksa laporannya"
+      },
+      {
+        "t": 20.1,
+        "label": "Kalau laporan sudah benar, klik Impor; baris yang sudah ada tidak ditimpa"
+      }
+    ]
+  },
+  "isi-aset": {
+    "title": "Menambah aset beserta dokumennya",
+    "duration": 74,
+    "chapters": [
+      {
+        "t": 1,
+        "label": "Buka menu Aset, lalu klik Buat"
+      },
+      {
+        "t": 12.4,
+        "label": "Pilih kategori, isi nama, dan pilih merek"
+      },
+      {
+        "t": 39.1,
+        "label": "Atribut dokumen untuk kategori ini muncul sendiri"
+      },
+      {
+        "t": 40.8,
+        "label": "Isi nomor dokumen, tanggal berlaku, dan unggah lampirannya"
+      },
+      {
+        "t": 55,
+        "label": "Isi tanggal pembelian dan badan usaha pemilik"
+      },
+      {
+        "t": 64.2,
+        "label": "Klik Buat untuk menyimpan aset"
+      }
+    ]
+  },
+  "jabatan": {
+    "title": "Menambah jabatan",
+    "duration": 32,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Jabatan, lalu klik tombol Buat"
+      },
+      {
+        "t": 14.5,
+        "label": "Isi nama jabatan"
+      },
+      {
+        "t": 19,
+        "label": "Klik Buat; jabatan tampil di nama pengguna dan berita acara"
+      }
+    ]
+  },
+  "jenis-gangguan": {
+    "title": "Menambah jenis gangguan",
+    "duration": 30,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Jenis Gangguan, lalu klik tombol Buat"
+      },
+      {
+        "t": 14.4,
+        "label": "Isi nama jenis gangguan"
+      },
+      {
+        "t": 18.4,
+        "label": "Klik Buat; pelapor bisa memilihnya saat membuat laporan"
+      }
+    ]
+  },
+  "jual-badan-usaha": {
+    "title": "Menjual aset ke badan usaha lain",
+    "duration": 60,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Cari aset yang akan dijual di menu Aset"
+      },
+      {
+        "t": 18.8,
+        "label": "Di detail aset, klik Pilihan lalu Jual ke Badan Usaha Lain"
+      },
+      {
+        "t": 25.1,
+        "label": "Pilih badan usaha pembeli, isi harga jual dan catatan"
+      },
+      {
+        "t": 39.3,
+        "label": "Klik Catat Penjualan; aset pindah ke stok pembeli"
+      },
+      {
+        "t": 45.4,
+        "label": "Perpindahan tercatat di Riwayat Kepemilikan"
+      },
+      {
+        "t": 47.1,
+        "label": "Banyak aset sekaligus: menu Penjualan Aset, Ekspor / Impor, lalu Impor Excel"
+      }
+    ]
+  },
+  "kategori-aset": {
+    "title": "Menambah kategori aset",
+    "duration": 33,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Kategori, lalu klik tombol Buat"
+      },
+      {
+        "t": 13.4,
+        "label": "Isi nama kategori dan pilih kelompok induknya"
+      },
+      {
+        "t": 21.5,
+        "label": "Klik Buat; kategori langsung bisa dipilih saat membuat aset"
+      }
+    ]
+  },
+  "kategori-asuransi": {
+    "title": "Menambah kategori asuransi",
+    "duration": 27,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Kategori Asuransi, lalu klik tombol Buat"
+      },
+      {
+        "t": 13.9,
+        "label": "Isi nama kategori polis"
+      },
+      {
+        "t": 17.8,
+        "label": "Klik Buat; kategori dipilih di form polis asuransi"
+      }
+    ]
+  },
+  "kategori-barang": {
+    "title": "Menambah kategori barang",
+    "duration": 30,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Kategori Barang, lalu klik tombol Buat"
+      },
+      {
+        "t": 14.6,
+        "label": "Isi nama kategori barang"
+      },
+      {
+        "t": 18.8,
+        "label": "Klik Buat; kategori dipakai saat menambah barang"
+      }
+    ]
+  },
+  "kendaraan": {
+    "title": "Checksheet kendaraan: berangkat lalu kembali",
+    "duration": 95,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Vehicle Checksheet, lalu klik Buat"
+      },
+      {
+        "t": 13.6,
+        "label": "Pilih plat nomor, isi PIC, lokasi, dan tujuan"
+      },
+      {
+        "t": 30.9,
+        "label": "Isi kilometer awal, waktu berangkat, dan foto keberangkatan"
+      },
+      {
+        "t": 52.9,
+        "label": "Klik Buat; kendaraan tercatat sedang dipakai"
+      },
+      {
+        "t": 63.6,
+        "label": "Saat kembali, ubah checksheet yang sama"
+      },
+      {
+        "t": 64.9,
+        "label": "Isi kilometer akhir, waktu kembali, dan foto pengembalian"
+      },
+      {
+        "t": 87.1,
+        "label": "Klik Simpan; jarak tempuh dihitung otomatis"
+      }
+    ]
+  },
+  "log-pengajuan": {
+    "title": "Melihat riwayat aktivitas pengajuan",
+    "duration": 18,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Log Pengajuan: setiap perubahan pengajuan tercatat"
+      },
+      {
+        "t": 11.1,
+        "label": "Cari aktivitas, mis. Selesai, untuk melihat siapa dan kapan"
+      },
+      {
+        "t": 16.5,
+        "label": "Klik nomor pengajuan untuk membuka pengajuannya"
+      }
+    ]
+  },
+  "login": {
+    "title": "Masuk dengan username dan kata sandi",
+    "duration": 19,
+    "chapters": [
+      {
+        "t": 0.8,
+        "label": "Buka halaman login aplikasi"
+      },
+      {
+        "t": 2.5,
+        "label": "Isi username (atau email) dan kata sandi"
+      },
+      {
+        "t": 8.4,
+        "label": "Klik Masuk, dasbor langsung terbuka"
+      }
+    ]
+  },
+  "lokasi": {
+    "title": "Menambah lokasi",
+    "duration": 33,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Lokasi, lalu klik tombol Buat"
+      },
+      {
+        "t": 13.7,
+        "label": "Isi nama lokasi dan alamatnya"
+      },
+      {
+        "t": 23.4,
+        "label": "Klik Buat; lokasi dipakai di aset, OB, dan audit"
+      }
+    ]
+  },
+  "merek": {
+    "title": "Menambah merek",
+    "duration": 29,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Merek, lalu klik tombol Buat"
+      },
+      {
+        "t": 13.2,
+        "label": "Isi nama merek"
+      },
+      {
+        "t": 16.9,
+        "label": "Klik Buat; merek muncul di pilihan Merek pada form aset"
+      }
+    ]
+  },
+  "ob-kerja": {
+    "title": "OB memotret sebelum dan sesudah",
+    "duration": 47,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu OB Checksheets: tugas hari ini tampil"
+      },
+      {
+        "t": 10.7,
+        "label": "Klik Mulai Semua & Foto Sebelum, ambil foto ruangan"
+      },
+      {
+        "t": 27.1,
+        "label": "Selesai membersihkan: klik Selesaikan Semua & Foto Sesudah"
+      },
+      {
+        "t": 37.9,
+        "label": "Kirim; status Completed dan durasi dihitung otomatis"
+      }
+    ]
+  },
+  "ob-tugaskan": {
+    "title": "Atasan menugaskan OB per shift",
+    "duration": 37,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu OB Checksheets"
+      },
+      {
+        "t": 11.5,
+        "label": "Klik Tugaskan per Shift, pilih shift"
+      },
+      {
+        "t": 21.6,
+        "label": "Pilih petugas OB (kosongkan untuk kolam bersama)"
+      },
+      {
+        "t": 28.2,
+        "label": "Klik Tugaskan; semua pekerjaan shift itu dibuat"
+      }
+    ]
+  },
+  "pekerjaan-ob": {
+    "title": "Menambah pekerjaan OB",
+    "duration": 27,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Pekerjaan OB, lalu klik tombol Buat"
+      },
+      {
+        "t": 13.2,
+        "label": "Isi nama pekerjaan; kosongkan Lokasi agar berlaku di semua lokasi"
+      },
+      {
+        "t": 17.5,
+        "label": "Klik Buat; masukkan pekerjaan ini ke shift lewat menu Shift OB"
+      }
+    ]
+  },
+  "pengajuan-accounting": {
+    "title": "Accounting mengisi status PO",
+    "duration": 35,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Akun Accounting: buka pengajuan yang menunggu PO"
+      },
+      {
+        "t": 16.9,
+        "label": "Klik Status PO (Accounting), isi nomor PO"
+      },
+      {
+        "t": 26,
+        "label": "Klik Kirim; pengajuan lanjut ke executor"
+      }
+    ]
+  },
+  "pengajuan-aset": {
+    "title": "Pemohon membuat pengajuan ASSET/NONASSET",
+    "duration": 45,
+    "chapters": [
+      {
+        "t": 1,
+        "label": "Buka menu Pengajuan Barang, lalu klik Buat Pengajuan"
+      },
+      {
+        "t": 13.5,
+        "label": "Pilih tipe pengajuan ASSET/NONASSET"
+      },
+      {
+        "t": 16.9,
+        "label": "Klik Unduh Template (DOCX), isi, lalu minta tanda tangan atasan"
+      },
+      {
+        "t": 20.2,
+        "label": "Unggah form yang sudah ditandatangani dalam bentuk PDF"
+      },
+      {
+        "t": 31.3,
+        "label": "Klik Buat; pengajuan masuk ke staf GA"
+      }
+    ]
+  },
+  "pengajuan-buat": {
+    "title": "Pemohon membuat pengajuan ATK",
+    "duration": 55,
+    "chapters": [
+      {
+        "t": 1,
+        "label": "Buka menu Pengajuan Barang, lalu klik Buat Pengajuan"
+      },
+      {
+        "t": 14.5,
+        "label": "Pilih tipe pengajuan ATK"
+      },
+      {
+        "t": 17.9,
+        "label": "Pilih barang, isi jumlah dan keterangan"
+      },
+      {
+        "t": 30,
+        "label": "Klik Tambah barang untuk barang berikutnya"
+      },
+      {
+        "t": 42,
+        "label": "Klik Buat untuk mengirim pengajuan"
+      },
+      {
+        "t": 50.5,
+        "label": "Pengajuan terkirim; riwayat persetujuan ada di bawah"
+      }
+    ]
+  },
+  "pengajuan-konfirmasi": {
+    "title": "Pemohon mengonfirmasi barang diterima",
+    "duration": 35,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka pengajuan yang sudah selesai diproses"
+      },
+      {
+        "t": 17.9,
+        "label": "Klik Konfirmasi Penerimaan (pemohon atau rekan satu divisinya)"
+      },
+      {
+        "t": 25.8,
+        "label": "Klik Kirim; status menjadi Diterima"
+      }
+    ]
+  },
+  "pengajuan-pilih-divisi": {
+    "title": "Karyawan baru memilih divisinya",
+    "duration": 33,
+    "chapters": [
+      {
+        "t": 1,
+        "label": "Karyawan tanpa divisi membuka menu Pengajuan Barang"
+      },
+      {
+        "t": 12.9,
+        "label": "GAIS meminta divisi dulu: pilih divisi atau toko tempat Anda bekerja"
+      },
+      {
+        "t": 19.5,
+        "label": "Klik Simpan; pilihan ini hanya sekali, bila keliru hubungi admin GA"
+      },
+      {
+        "t": 28.7,
+        "label": "Tombol Buat Pengajuan sekarang muncul"
+      }
+    ]
+  },
+  "pengajuan-proses": {
+    "title": "Manager menyetujui, executor memproses",
+    "duration": 48,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka pengajuan yang menunggu persetujuan"
+      },
+      {
+        "t": 18.6,
+        "label": "Klik Setujui Jumlah (Manager), periksa jumlah tiap barang"
+      },
+      {
+        "t": 27.1,
+        "label": "Klik Proses (Executor), pilih keputusan dan isi catatan"
+      },
+      {
+        "t": 38.4,
+        "label": "Klik Kirim; pemohon tinggal mengonfirmasi"
+      }
+    ]
+  },
+  "pengajuan-proses-ga": {
+    "title": "Staf GA memproses dan mengisi status PO",
+    "duration": 38,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Staf GA membuka pengajuan ASSET/NONASSET yang masuk"
+      },
+      {
+        "t": 15.3,
+        "label": "Klik Proses (Executor); Status PO diisi di form yang sama"
+      },
+      {
+        "t": 30.2,
+        "label": "Klik Kirim; tahap Accounting ikut tercatat selesai"
+      }
+    ]
+  },
+  "peran": {
+    "title": "Mengatur izin per role",
+    "duration": 24,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka grup Pengaturan, lalu menu Peran: tiap role menampilkan jumlah izinnya"
+      },
+      {
+        "t": 11.5,
+        "label": "Klik Ubah pada role yang ingin diatur"
+      },
+      {
+        "t": 17.8,
+        "label": "Centang izin per menu: Lihat, Tambah, Ubah, Hapus, atau Pilih semua"
+      },
+      {
+        "t": 21.1,
+        "label": "Klik Simpan perubahan; semua pengguna dengan role ini ikut berubah aksesnya"
+      }
+    ]
+  },
+  "periode-pengajuan": {
+    "title": "Membuka periode pengajuan bulanan",
+    "duration": 43,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Periode Pengajuan, lalu klik tombol Buat"
+      },
+      {
+        "t": 14.3,
+        "label": "Pilih bulan pengajuan, lalu tanggal buka dan tutupnya"
+      },
+      {
+        "t": 28.5,
+        "label": "Tulis keterangan yang dibaca pemohon"
+      },
+      {
+        "t": 33.7,
+        "label": "Klik Buat; periode tampil di dasbor dan pengingat dikirim menjelang tutup"
+      }
+    ]
+  },
+  "provider-asuransi": {
+    "title": "Menambah provider asuransi",
+    "duration": 31,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Provider Asuransi, lalu klik tombol Buat"
+      },
+      {
+        "t": 14.3,
+        "label": "Isi nama perusahaan asuransi"
+      },
+      {
+        "t": 18.8,
+        "label": "Klik Buat; provider dipilih di form polis asuransi"
+      }
+    ]
+  },
+  "satuan-barang": {
+    "title": "Menambah satuan barang",
+    "duration": 30,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Tipe Unit Barang, lalu klik tombol Buat"
+      },
+      {
+        "t": 13.8,
+        "label": "Isi nama satuan, mis. PCS, RIM, LUSIN"
+      },
+      {
+        "t": 17.5,
+        "label": "Klik Buat; satuan dipilih saat menambah barang"
+      }
+    ]
+  },
+  "scan-qr-barang": {
+    "title": "Memindai QR barang",
+    "duration": 20,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Scan QR Barang"
+      },
+      {
+        "t": 12.3,
+        "label": "Arahkan kamera ke label QR barang, atau ketik kodenya"
+      },
+      {
+        "t": 15.8,
+        "label": "Tekan Enter: harga, stok, dan satuan barang tampil"
+      }
+    ]
+  },
+  "scan-qr-pengajuan": {
+    "title": "Memindai QR pengajuan",
+    "duration": 20,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Scan QR Pengajuan"
+      },
+      {
+        "t": 11.6,
+        "label": "Arahkan kamera ke QR di lembar pengajuan, atau ketik kodenya"
+      },
+      {
+        "t": 15.2,
+        "label": "Tekan Enter: barang, jumlah, dan status pengajuan tampil"
+      }
+    ]
+  },
+  "security-laporan": {
+    "title": "Petugas security mengisi laporan jaga",
+    "duration": 61,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Security Checksheet, lalu klik Buat"
+      },
+      {
+        "t": 14.7,
+        "label": "Isi lokasi, lalu pilih jawaban tiap pertanyaan"
+      },
+      {
+        "t": 26.8,
+        "label": "Tulis temuan bila ada, lalu lampirkan foto atau video"
+      },
+      {
+        "t": 42.7,
+        "label": "Klik Kirim Laporan; nama petugas dan waktu tercatat otomatis"
+      },
+      {
+        "t": 51.9,
+        "label": "Buka laporannya: jawaban yang beda dari kunci ditandai Tidak Sesuai"
+      }
+    ]
+  },
+  "security-pertanyaan": {
+    "title": "Atasan menyiapkan pertanyaan checksheet",
+    "duration": 51,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Pertanyaan Checksheet, lalu klik Tambah"
+      },
+      {
+        "t": 14.1,
+        "label": "Tulis pertanyaan dan pilih tipe jawaban"
+      },
+      {
+        "t": 20.1,
+        "label": "Tulis pilihan jawaban; Tambah pilihan untuk menambah baris"
+      },
+      {
+        "t": 32.6,
+        "label": "Centang Benar pada jawaban yang normal (kunci jawaban)"
+      },
+      {
+        "t": 40.1,
+        "label": "Klik Buat; pertanyaan langsung dipakai di laporan"
+      },
+      {
+        "t": 45.8,
+        "label": "Klik Pratinjau untuk melihat form seperti yang dilihat petugas"
+      }
+    ]
+  },
+  "servis": {
+    "title": "Mencatat dan menyelesaikan servis aset",
+    "duration": 62,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Servis Aset, lalu klik Tambah Servis Aset"
+      },
+      {
+        "t": 15.1,
+        "label": "Pilih aset, teknisi, dan tulis kendala atau kerusakannya"
+      },
+      {
+        "t": 31.9,
+        "label": "Klik Buat; servis tercatat dan sedang berjalan"
+      },
+      {
+        "t": 39.5,
+        "label": "Setelah selesai, klik Selesaikan di baris servis"
+      },
+      {
+        "t": 43.9,
+        "label": "Isi tanggal selesai, biaya, dan tindakan perbaikan"
+      }
+    ]
+  },
+  "setup": {
+    "title": "Membuat atribut dokumen dengan pengingat (contoh: STNK)",
+    "duration": 50,
+    "chapters": [
+      {
+        "t": 1,
+        "label": "Buka menu Custom Aset Attribute, lalu klik Buat"
+      },
+      {
+        "t": 11.8,
+        "label": "Isi nama atribut dan pilih tipe Dokumen / Masa Berlaku"
+      },
+      {
+        "t": 21,
+        "label": "Aktifkan pengingat: harian, mulai H-30 sebelum habis"
+      },
+      {
+        "t": 27.5,
+        "label": "Pilih penerima pengingat dan kategori aset yang memakai atribut ini"
+      },
+      {
+        "t": 39.3,
+        "label": "Klik Buat untuk menyimpan atribut"
+      }
+    ]
+  },
+  "sewa": {
+    "title": "Mencatat perjanjian sewa",
+    "duration": 95,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Perjanjian Sewa, lalu klik Buat Perjanjian Sewa"
+      },
+      {
+        "t": 14.7,
+        "label": "Isi kode, objek sewa, para pihak, periode, dan pengingat"
+      },
+      {
+        "t": 49,
+        "label": "Isi biaya sewa dan status dokumen perjanjian"
+      },
+      {
+        "t": 54.3,
+        "label": "Klik Buat untuk menyimpan kontrak"
+      },
+      {
+        "t": 61.4,
+        "label": "Di Dasbor, bagian Asuransi & Sewa menghitung kontrak yang masuk masa pengingat"
+      }
+    ]
+  },
+  "shift-ob": {
+    "title": "Membuat shift OB dan daftar pekerjaannya",
+    "duration": 40,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Shift OB, lalu klik tombol Buat"
+      },
+      {
+        "t": 14.5,
+        "label": "Isi nama shift dan jamnya"
+      },
+      {
+        "t": 21.7,
+        "label": "Pilih pekerjaan yang dikerjakan di shift ini"
+      },
+      {
+        "t": 28.3,
+        "label": "Klik Buat; saat atasan menugaskan shift ini, semua pekerjaannya ikut dibuat"
+      }
+    ]
+  },
+  "tipe-pengajuan": {
+    "title": "Mengatur tipe pengajuan",
+    "duration": 41,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Tipe Pengajuan, lalu klik tombol Buat"
+      },
+      {
+        "t": 14.2,
+        "label": "Isi nama tipe dan divisi yang memproses (executor)"
+      },
+      {
+        "t": 24.7,
+        "label": "Atur syaratnya: lampiran persetujuan, daftar barang, tahap Accounting"
+      },
+      {
+        "t": 28.1,
+        "label": "Klik Buat; tipe aktif langsung muncul di form pengajuan"
+      }
+    ]
+  },
+  "user-baru": {
+    "title": "Menambah pengguna dan memberi role",
+    "duration": 55,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Pengguna, lalu klik Buat Pengguna"
+      },
+      {
+        "t": 14.3,
+        "label": "Isi nama, badan usaha, dan divisi"
+      },
+      {
+        "t": 33.1,
+        "label": "Isi username, email, dan kata sandi"
+      },
+      {
+        "t": 41.7,
+        "label": "Karyawan biasa tidak perlu role: divisi sudah memberi akses pengajuan barang"
+      },
+      {
+        "t": 44.8,
+        "label": "Role hanya untuk tugas khusus (GA, executor, OB, satpam). Klik Buat"
+      }
+    ]
+  },
+  "vendor": {
+    "title": "Menambah vendor",
+    "duration": 37,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Vendor, lalu klik tombol Buat"
+      },
+      {
+        "t": 13.1,
+        "label": "Isi nama vendor, kontak, lokasi, dan harga terakhir"
+      },
+      {
+        "t": 25.4,
+        "label": "Klik Buat; vendor bisa dipilih di Servis Aset dan Pekerjaan Vendor"
+      }
+    ]
+  },
+  "vendor-tugas": {
+    "title": "Mencatat pekerjaan vendor sampai selesai",
+    "duration": 86,
+    "chapters": [
+      {
+        "t": 0,
+        "label": "Buka menu Task di grup Pekerjaan Vendor, lalu klik Buat"
+      },
+      {
+        "t": 14,
+        "label": "Isi nama pekerjaan, biaya, deskripsi, lokasi, dan badan usaha"
+      },
+      {
+        "t": 34.5,
+        "label": "Pilih vendor yang mengerjakan"
+      },
+      {
+        "t": 41,
+        "label": "Klik Buat; PIC otomatis Anda sebagai pembuat"
+      },
+      {
+        "t": 49.7,
+        "label": "Vendor mulai bekerja: menu aksi di baris, pilih Process"
+      },
+      {
+        "t": 61.4,
+        "label": "Pekerjaan selesai: pilih Complete dan unggah lampiran hasil"
+      },
+      {
+        "t": 79.2,
+        "label": "Unduh atau unggah dokumen lewat menu aksi yang sama"
+      }
+    ]
+  },
+  "wa-pengaturan": {
+    "title": "Mengatur pengingat WhatsApp",
+    "duration": 17,
+    "chapters": [
+      {
+        "t": 1,
+        "label": "Buka grup Pengaturan, lalu menu Notifikasi WA"
+      },
+      {
+        "t": 11.8,
+        "label": "Atur jam kirim dan nomor penerima global"
+      },
+      {
+        "t": 13.5,
+        "label": "Nyalakan jenis pengingat dan atur H- pengirimannya"
+      }
+    ]
+  }
+}

@@ -38,9 +38,7 @@ Langkah pertama adalah membuat atribut baru di sistem agar bisa digunakan pada f
 ![Atribut tersimpan](../public/images/guide/setup-05-atribut-tersimpan.png)
 
 ### 🎥 Rekaman Pembuatan Atribut
-Gambar bergerak berikut mengulang seluruh langkah di atas (dibuat otomatis, lihat bagian [Memperbarui screenshot dan animasi](#memperbarui-screenshot-dan-animasi)):
-
-![Langkah Pembuatan Atribut](../public/images/guide/setup.gif)
+Video yang mengulang seluruh langkah di atas ada di menu **Panduan**, bagian **Custom Aset Attribute** (`/admin/panduan#menu-custom-atribut`), file [`setup.mp4`](../public/videos/panduan/setup.mp4). Dibuat otomatis, lihat bagian [Memperbarui screenshot dan video](#memperbarui-screenshot-dan-video).
 
 > [!NOTE]
 > Setelah atribut disimpan, seluruh aset yang berada dalam kategori yang dipilih (misal: MOBIL) akan secara otomatis meminta data dokumen STNK ini.
@@ -80,7 +78,7 @@ Setelah atribut siap, langkah selanjutnya adalah mengisi data atribut dokumen te
 
 ### 🎥 Rekaman Pengisian Data Aset
 
-![Langkah Pengisian Aset](../public/images/guide/isi-aset.gif)
+Video lengkapnya ada di menu **Panduan**, bagian **Aset** (`/admin/panduan#menu-aset`), file [`isi-aset.mp4`](../public/videos/panduan/isi-aset.mp4).
 
 ---
 
@@ -95,9 +93,9 @@ Setelah atribut siap, langkah selanjutnya adalah mengisi data atribut dokumen te
 
 ---
 
-## Memperbarui screenshot dan animasi
+## Memperbarui screenshot dan video
 
-Semua gambar di `public/images/guide/` dibuat otomatis oleh skrip Playwright di `tools/guide-capture/`, jadi cukup dijalankan ulang kalau tampilan aplikasi berubah:
+Semua gambar di `public/images/guide/` dan video di `public/videos/panduan/` dibuat otomatis oleh skrip Playwright di `tools/guide-capture/`, jadi cukup dijalankan ulang kalau tampilan aplikasi berubah:
 
 ```bash
 cd tools/guide-capture
