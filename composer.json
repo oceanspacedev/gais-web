@@ -31,7 +31,7 @@
         "laravel/tinker": "^3.0",
         "league/flysystem-aws-s3-v3": "^3.25.1",
         "opcodesio/log-viewer": "^3.21",
-        "pxlrbt/filament-excel": "^3.0",
+        "pxlrbt/filament-excel": "^4.0",
         "spatie/laravel-permission": "^7.4",
         "stechstudio/filament-impersonate": "^5.6",
         "tomatophp/filament-pwa": "^5.0",

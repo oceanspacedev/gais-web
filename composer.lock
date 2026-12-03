@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4949c87240d3c4ea2b91fefc5c79070d",
+    "content-hash": "5cfd9aefa828de1c8becf724d21b43c1",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -7746,26 +7746,31 @@
         },
         {
             "name": "pxlrbt/filament-excel",
-            "version": "v3.6.1",
+            "version": "v4.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/pxlrbt/filament-excel.git",
-                "reference": "9b6c922e4f60f0cff558fd3ddd823c9954b423db"
+                "reference": "d162714f971ef7a559217236374d81ce1af87689"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/pxlrbt/filament-excel/zipball/9b6c922e4f60f0cff558fd3ddd823c9954b423db",
-                "reference": "9b6c922e4f60f0cff558fd3ddd823c9954b423db",
+                "url": "https://api.github.com/repos/pxlrbt/filament-excel/zipball/d162714f971ef7a559217236374d81ce1af87689",
+                "reference": "d162714f971ef7a559217236374d81ce1af87689",
                 "shasum": ""
             },
             "require": {
                 "anourvalar/eloquent-serialize": "^1.2",
-                "filament/filament": "^4.0|^5.0",
-                "maatwebsite/excel": "^3.1",
-                "php": "^8.1"
+                "filament/tables": "^4.0|^5.0",
+                "maatwebsite/excel": "^3.1|^4.0",
+                "php": "^8.2"
             },
             "require-dev": {
-                "laravel/pint": "^1.10"
+                "laravel/pint": "^1.10",
+                "orchestra/testbench": "^10.0",
+                "pestphp/pest": "^3.0"
+            },
+            "suggest": {
+                "filament/filament": "Required for resource and relation manager exports, and for download notifications of queued exports."
             },
             "type": "library",
             "extra": {
@@ -7801,7 +7806,7 @@
             ],
             "support": {
                 "issues": "https://github.com/pxlrbt/filament-excel/issues",
-                "source": "https://github.com/pxlrbt/filament-excel/tree/v3.6.1"
+                "source": "https://github.com/pxlrbt/filament-excel/tree/v4.1.2"
             },
             "funding": [
                 {
@@ -7809,8 +7814,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-02-20T12:35:33+00:00",
-            "published-time": "2026-02-20T12:36:40+00:00"
+            "time": "2026-11-09T07:27:56+00:00",
+            "published-time": "2026-11-09T07:28:25+00:00"
         },
         {
             "name": "ralouphie/getallheaders",
