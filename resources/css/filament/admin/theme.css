@@ -71,4 +71,11 @@
     .gais-fill-column > .fi-grid > .fi-grid-col:nth-last-child(1 of :not(.fi-hidden)) > .fi-sc-component > .fi-sc-section > .fi-section > .fi-section-content-ctn {
         @apply flex-1;
     }
+
+    /* Lift page header (and its action-group dropdown) above the table toolbar:
+       resized-column puts .fi-ta-header-ctn at z-index 21; stay below Filament chrome at z-30. */
+    .fi-header {
+        position: relative;
+        z-index: 22;
+    }
 }
