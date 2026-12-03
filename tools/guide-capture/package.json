@@ -2,7 +2,7 @@
   "name": "gais-guide-capture",
   "private": true,
   "type": "module",
-  "description": "Membuat screenshot + gambar bergerak untuk panduan docs/ secara otomatis",
+  "description": "Merekam video panduan per menu dan screenshot per langkah secara otomatis",
   "scripts": {
     "setup-db": "node setup-db.mjs",
     "capture": "node capture.mjs"
