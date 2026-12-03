@@ -71,11 +71,16 @@
     .gais-fill-column > .fi-grid > .fi-grid-col:nth-last-child(1 of :not(.fi-hidden)) > .fi-sc-component > .fi-sc-section > .fi-section > .fi-section-content-ctn {
         @apply flex-1;
     }
+}
 
-    /* Lift page header (and its action-group dropdown) above the table toolbar:
-       resized-column puts .fi-ta-header-ctn at z-index 21; stay below Filament chrome at z-30. */
-    .fi-header {
-        position: relative;
-        z-index: 22;
-    }
+/*
+ * Neutralize resized-column's .fi-ta-header-ctn z-index 21 so dropdown panels
+ * at z-index 20 (page-header action groups and portaled topbar menus like the
+ * user menu, notifications, global search) paint above the table toolbar.
+ * Do NOT lift .fi-header instead: a z-22 header covers those same portaled
+ * topbar panels. Must stay unlayered — inside @layer components it would lose
+ * to the package's unlayered rule.
+ */
+.fi-ta-ctn .fi-ta-header-ctn {
+    z-index: auto;
 }
