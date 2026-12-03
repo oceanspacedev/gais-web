@@ -51,7 +51,8 @@ return [
 
     'fast_termination' => false,
 
-    'memory_limit' => 64,
+    // Laravel 13 / Filament 5 boot baseline is ~65-69MB, above the old 64MB cap.
+    'memory_limit' => 128,
 
     'defaults' => [
         'supervisor-1' => [

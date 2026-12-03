@@ -78,7 +78,8 @@ class VehicleChecksheetResource extends Resource
                                     $query->withoutTrashed()->where('name', 'Plat Nomor')->where('is_active', true);
                                 })
                                     ->whereHas('asset', fn ($asset) => $asset->withoutTrashed())
-                                    ->pluck('attribute_value', 'attribute_value'); // Menggunakan attribute_value sebagai key dan value
+                                    ->pluck('attribute_value', 'attribute_value')
+                                    ->filter();
                             })
                             ->searchable()
                             ->required()
@@ -308,23 +309,29 @@ class VehicleChecksheetResource extends Resource
                 SelectFilter::make('license_plate')
                     ->label('Plat Nomor')
                     ->options(fn () => VehicleChecksheet::query()
+                        ->whereNotNull('license_plate')
                         ->orderBy('license_plate')
                         ->distinct()
                         ->pluck('license_plate', 'license_plate')
+                        ->filter()
                         ->all()),
                 SelectFilter::make('pic')
                     ->label('PIC')
                     ->options(fn () => VehicleChecksheet::query()
+                        ->whereNotNull('pic')
                         ->orderBy('pic')
                         ->distinct()
                         ->pluck('pic', 'pic')
+                        ->filter()
                         ->all()),
                 SelectFilter::make('location')
                     ->label('Lokasi')
                     ->options(fn () => VehicleChecksheet::query()
+                        ->whereNotNull('location')
                         ->orderBy('location')
                         ->distinct()
                         ->pluck('location', 'location')
+                        ->filter()
                         ->all()),
             ])
             ->defaultSort('created_at', 'desc')

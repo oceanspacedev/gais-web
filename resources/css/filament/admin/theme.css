@@ -72,3 +72,15 @@
         @apply flex-1;
     }
 }
+
+/*
+ * Neutralize resized-column's .fi-ta-header-ctn z-index 21 so dropdown panels
+ * at z-index 20 (page-header action groups and portaled topbar menus like the
+ * user menu, notifications, global search) paint above the table toolbar.
+ * Do NOT lift .fi-header instead: a z-22 header covers those same portaled
+ * topbar panels. Must stay unlayered — inside @layer components it would lose
+ * to the package's unlayered rule.
+ */
+.fi-ta-ctn .fi-ta-header-ctn {
+    z-index: auto;
+}

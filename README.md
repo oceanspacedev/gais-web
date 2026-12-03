@@ -321,8 +321,8 @@ flowchart TB
 
 | Komponen | Teknologi |
 |---|---|
-| Backend | PHP 8.4 (`composer.json` menulis `^8.2`, tetapi `composer.lock` mengunci paket yang butuh `>=8.4.1`), Laravel 12 |
-| Admin UI | Filament 4, Livewire 3, Mekaya Theme (`kungfufafa/mekaya-theme` dari repo Git) |
+| Backend | PHP ^8.3 (Symfony 7.4 di PHP 8.3; Symfony 8 butuh 8.4), Laravel 13 |
+| Admin UI | Filament 5, Livewire 4, Mekaya Theme (`kungfufafa/mekaya-theme` dari repo Git) |
 | Plugin panel | Filament Shield, Settings Hub, PWA, Exceptions, Language Switch, Impersonate, Overlook, Resized Column |
 | Frontend build | Vite 8, Tailwind CSS 4, Axios |
 | Database | MySQL 8 (default `.env.example`); koneksi kedua `sumo` untuk staging impor |
@@ -335,7 +335,7 @@ flowchart TB
 | Notifikasi | Mail + WhatsApp (WagHub `WAG_URL` / `WAG_TOKEN`) |
 | Queue | Laravel Horizon 5 (`php artisan horizon`, `QUEUE_CONNECTION=redis`) |
 | Observability | Horizon di `/horizon`, Laravel Pulse di `/pulse`, [opcodesio/log-viewer](https://github.com/opcodesio/log-viewer) di `/log-viewer`; semuanya dijaga permission Shield |
-| Test | PHPUnit 11 / `php artisan test` |
+| Test | PHPUnit 12 / `php artisan test` |
 | Formatter | Laravel Pint |
 
 ## Persiapan development
@@ -343,7 +343,7 @@ flowchart TB
 ### Prasyarat
 
 - Git.
-- PHP 8.4 (`composer.json` menulis `^8.2`, tetapi `composer.lock` saat ini mengunci paket yang butuh 8.4).
+- PHP 8.3 atau lebih baru (`composer.json` menulis `^8.3`).
 - Composer 2.
 - Node.js 20.19+ atau 22.12+ (Vite 8).
 - MySQL 8+ (atau MariaDB yang kompatibel) untuk development sesuai `.env.example`.
@@ -629,7 +629,7 @@ Daftar ini adalah batas perilaku aktual, bukan fitur yang dijanjikan:
 9. **Ikon PWA masih logo lama.** Ikon di `public/images/icons/` dan `public/favicon.ico` belum diganti ke logo GAIS.
 10. **Command `app:test-whats-app` dan `app:clear-log` kosong.** Jangan diandalkan.
 11. **`model:prune` dijadwalkan** meskipun model aplikasi saat ini tidak memakai trait `Prunable`.
-12. **Versi PHP.** `composer.json` menulis `^8.2`, tetapi `composer.lock` saat ini membutuhkan 8.4.
+12. **Versi PHP.** `composer.json` menulis `^8.3`. Di PHP 8.3 Composer memakai Symfony 7.4; Symfony 8 butuh PHP 8.4.
 13. **Foto profil user dan impor user dari Excel sumo tidak dibawa.** Folder `profile` tidak dipakai dan user masuk hanya lewat JSON Talenta; ekspor Excel user (kolom sumo) tetap ada untuk pemegang `Export:User`.
 
 ## Troubleshooting

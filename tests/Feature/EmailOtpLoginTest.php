@@ -11,7 +11,7 @@ use App\Services\EmailOtpService;
 use Filament\Facades\Filament;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +22,6 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
-use Livewire\Mechanisms\ComponentRegistry;
 use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\Concerns\AssertsRememberedLogin;
 use Tests\TestCase;
@@ -139,13 +138,13 @@ class EmailOtpLoginTest extends TestCase
 
     public function test_routes_component_and_middleware_are_registered(): void
     {
-        $this->assertSame(EmailLogin::class, app(ComponentRegistry::class)->getClass('email-login'));
+        $this->assertSame(EmailLogin::class, app('livewire.factory')->resolveComponentClass('email-login'));
 
         foreach (['email-login', 'email-login.link'] as $name) {
             $route = app('router')->getRoutes()->getByName($name);
             $middleware = app('router')->gatherRouteMiddleware($route);
 
-            foreach ([EncryptCookies::class, StartSession::class, VerifyCsrfToken::class] as $class) {
+            foreach ([EncryptCookies::class, StartSession::class, PreventRequestForgery::class] as $class) {
                 $this->assertSame(1, collect($middleware)->filter(
                     fn (string $candidate): bool => is_a($candidate, $class, true),
                 )->count());
@@ -298,7 +297,7 @@ class EmailOtpLoginTest extends TestCase
 
         // Browser menjalankan wire:init sebagai request Livewire biasa.
         preg_match('/wire:snapshot="([^"]+)"/', $html, $matches);
-        $response = $this->withHeader('X-Livewire', 'true')->postJson('/livewire/update', [
+        $response = $this->withHeader('X-Livewire', 'true')->postJson(app('livewire')->getUpdateUri(), [
             'components' => [[
                 'snapshot' => html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5),
                 'updates' => [],

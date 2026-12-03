@@ -5,7 +5,7 @@ Halaman **Dokumentasi Teknis** di panel (`/admin/dokumentasi-teknis`) merender f
 ## Ringkasan
 <!-- desc: Apa itu GAIS dan dari mana modulnya berasal -->
 
-GAIS (General Affair Information System) adalah aplikasi manajemen aset internal. Dibangun dengan Laravel 12 + Filament 4, dipakai staf lewat satu panel di `/admin`.
+GAIS (General Affair Information System) adalah aplikasi manajemen aset internal. Dibangun dengan Laravel 13 + Filament 5, dipakai staf lewat satu panel di `/admin`.
 
 ### Apa yang dikerjakan aplikasi
 
@@ -37,16 +37,16 @@ Modul dari aplikasi lama **sumo-web (Web Gais lama)** dibangun ulang sebagai res
 ## Tech stack
 <!-- desc: Framework, library, dan versinya -->
 
-Monolit Laravel 12 dengan panel Filament 4 (Livewire 3). Tidak ada SPA dan tidak ada REST API domain terpisah.
+Monolit Laravel 13 dengan panel Filament 5 (Livewire 4). Tidak ada SPA dan tidak ada REST API domain terpisah.
 
 ### Inti aplikasi
 
 | Lapisan | Teknologi | Versi |
 | --- | --- | --- |
-| Bahasa | PHP | **8.4.1+** (vendor), meski composer.json menulis ^8.2 |
-| Framework | Laravel | 12.69.2 |
-| Admin UI | Filament | 4.11.8 |
-| Reaktivitas | Livewire | 3.8.2 |
+| Bahasa | PHP | **^8.3** |
+| Framework | Laravel | 13.45.0 |
+| Admin UI | Filament | 5.12.4 |
+| Reaktivitas | Livewire | 4.4.10 |
 | Tema | kungfufafa/mekaya-theme | dev-main |
 | Database | MySQL | 8.0 |
 | Frontend build | Vite + Tailwind CSS | 8.1 / 4.3 |
@@ -55,9 +55,9 @@ Monolit Laravel 12 dengan panel Filament 4 (Livewire 3). Tidak ada SPA dan tidak
 
 | Kebutuhan | Paket | Versi |
 | --- | --- | --- |
-| Role & permission | Filament Shield, Spatie Permission | 4.2.0 / 7.4.2 |
-| Queue | Laravel Horizon + Redis | 5.49.0 |
-| Monitoring | Laravel Pulse, log-viewer, filament-exceptions | 1.7.4 / 3.x / 4.x |
+| Role & permission | Filament Shield, Spatie Permission | 4.3.1 / 7.4.2 |
+| Queue | Laravel Horizon + Redis | 5.52.0 |
+| Monitoring | Laravel Pulse, log-viewer, filament-exceptions | 1.11.0 / 3.x / 4.x |
 | PDF | barryvdh/laravel-dompdf | 3.1.2 |
 | Excel | filament-excel, filament-excel-import, PhpSpreadsheet | 3.6.1 / 4.0.0 / 1.30.5 |
 | QR code | endroid/qr-code | 5.1.0 |
