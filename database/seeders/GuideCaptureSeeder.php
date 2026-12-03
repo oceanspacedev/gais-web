@@ -14,6 +14,9 @@ use App\Models\BusinessEntity;
 use App\Models\Category;
 use App\Models\CustomAssetAttribute;
 use App\Models\Division;
+use App\Models\InsuranceCategory;
+use App\Models\InsuranceProvider;
+use App\Models\InsuranceScope;
 use App\Models\ItemRequestScope;
 use App\Models\ItemRequestType;
 use App\Models\JobTitle;
@@ -21,6 +24,7 @@ use App\Models\ObRoom;
 use App\Models\ObShift;
 use App\Models\ProblemReportCategory;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\SecurityChecklistItem;
 use App\Models\UnitType;
 use App\Models\User;
@@ -64,14 +68,36 @@ class GuideCaptureSeeder extends Seeder
         $user('accounting', 'Ani Accounting', 'accounting');
         $user('pemohon', 'Putri Pemohon', 'requester', ['division_id' => $sales->id, 'approver_user_id' => $executor->id, 'whatsapp_number' => '081234567890', 'whatsapp_login_number' => '081234567890']);
 
-        ItemRequestType::firstOrCreate(['name' => 'ATK'], ['pic_division_id' => $ga->id, 'requires_products' => true, 'is_active' => true]);
-        ItemRequestType::firstOrCreate(['name' => 'PEMBELIAN INVENTARIS'], ['pic_division_id' => $ga->id, 'requires_products' => true, 'requires_accounting_approval' => true, 'is_active' => true]);
+        // Karyawan baru tanpa role dan divisi: memilih divisinya sendiri saat pertama membuka Pengajuan Barang.
+        User::updateOrCreate(
+            ['username' => 'karyawan'],
+            [
+                'name' => 'Kiki Karyawan',
+                'email' => 'karyawan@capture.test',
+                'email_verified_at' => Carbon::now(),
+                'password' => Hash::make('password'),
+                'business_entity_id' => $entity,
+                'division_id' => null,
+            ],
+        )->syncRoles([]);
+
+        // Sama dengan tipe di data asli: ATK berisi daftar barang; ASSET/NONASSET berisi
+        // file persetujuan atasan (PDF) dan lewat tahap Accounting (status PO).
+        ItemRequestType::updateOrCreate(['name' => 'ATK'], ['pic_division_id' => $ga->id, 'requires_products' => true, 'requires_attachment' => false, 'requires_accounting_approval' => false, 'is_active' => true]);
+        ItemRequestType::updateOrCreate(['name' => 'ASSET/NONASSET'], ['pic_division_id' => $ga->id, 'requires_products' => false, 'requires_attachment' => true, 'requires_accounting_approval' => true, 'is_active' => true]);
 
         $rim = UnitType::firstOrCreate(['name' => 'RIM']);
         $pcs = UnitType::firstOrCreate(['name' => 'PCS']);
-        Product::firstOrCreate(['name' => 'KERTAS A4 80GR'], ['unit_type_id' => $rim->id, 'price' => 55000]);
-        Product::firstOrCreate(['name' => 'PULPEN HITAM'], ['unit_type_id' => $pcs->id, 'price' => 3500]);
-        Product::firstOrCreate(['name' => 'KURSI KERJA'], ['unit_type_id' => $pcs->id, 'price' => 850000]);
+        $atk = ProductCategory::firstOrCreate(['name' => 'ATK']);
+        $inventaris = ProductCategory::firstOrCreate(['name' => 'INVENTARIS']);
+        Product::updateOrCreate(['name' => 'KERTAS A4 80GR'], ['unit_type_id' => $rim->id, 'product_category_id' => $atk->id, 'price' => 55000]);
+        Product::updateOrCreate(['name' => 'PULPEN HITAM'], ['unit_type_id' => $pcs->id, 'product_category_id' => $atk->id, 'price' => 3500]);
+        Product::updateOrCreate(['name' => 'KURSI KERJA'], ['unit_type_id' => $pcs->id, 'product_category_id' => $inventaris->id, 'price' => 850000]);
+
+        // Master polis: Kategori dan Cakupan wajib diisi di form Asuransi Bangunan.
+        InsuranceCategory::firstOrCreate(['name' => 'ASURANSI']);
+        InsuranceScope::firstOrCreate(['name' => 'PAR']);
+        InsuranceProvider::firstOrCreate(['name' => 'ACA']);
 
         foreach (['UMUM', 'LISTRIK', 'AC'] as $name) {
             ProblemReportCategory::firstOrCreate(['name' => $name]);
