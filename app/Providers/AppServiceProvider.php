@@ -80,6 +80,7 @@ use App\Support\ObservabilityAccess;
 use App\Support\StoredFile;
 use Apriansyahrs\MekayaTheme\Mekaya;
 use BezhanSalleh\FilamentExceptions\Models\Exception;
+use BezhanSalleh\LanguageSwitch\Enums\TriggerStyle;
 use BezhanSalleh\LanguageSwitch\LanguageSwitch;
 use Filament\Actions\Action;
 use Filament\Actions\ExportAction;
@@ -200,7 +201,12 @@ class AppServiceProvider extends ServiceProvider
             $switch
                 ->locales(['id', 'en'])
                 ->circular()
-                ->renderHook('panels::user-menu.before');
+                ->renderHook('panels::user-menu.before')
+                // v5 menampilkan ikon bahasa secara default; tetap pakai kode bahasa (ID/EN) seperti sebelumnya.
+                ->trigger(TriggerStyle::Avatar)
+                // v5 mendahulukan bahasa browser daripada cookie dan APP_LOCALE. Tetap pakai pilihan
+                // terakhir pengguna (cookie), lalu bahasa aplikasi, seperti sebelum upgrade ke v5.
+                ->userPreferredLocale(fn (): ?string => request()->cookie($switch->getCookieName()) ?? config('app.locale'));
         });
     }
 

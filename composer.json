@@ -15,24 +15,25 @@
         "php": "^8.3",
         "asmit/resized-column": "^4.0",
         "barryvdh/laravel-dompdf": "^3.1",
-        "bezhansalleh/filament-exceptions": "^4.0",
-        "bezhansalleh/filament-language-switch": "^4.0",
+        "bezhansalleh/filament-exceptions": "^4.2",
+        "bezhansalleh/filament-language-switch": "^5.0",
         "bezhansalleh/filament-shield": "^4.3",
         "eightynine/filament-excel-import": "4.x-dev",
         "endroid/qr-code": "5.1",
         "fakerphp/faker": "^1.23",
         "filament/filament": "^5.0",
         "guzzlehttp/guzzle": "^7.2",
-        "kungfufafa/mekaya-theme": "@dev",
+        "kungfufafa/mekaya-theme": "dev-main",
         "laravel/framework": "^13.0",
         "laravel/horizon": "^5.34",
         "laravel/pulse": "^1.2",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
         "league/flysystem-aws-s3-v3": "^3.25.1",
+        "livewire/livewire": "^4.0",
         "opcodesio/log-viewer": "^3.21",
         "pxlrbt/filament-excel": "^4.0",
-        "spatie/laravel-permission": "^7.4",
+        "spatie/laravel-permission": "^8.5",
         "stechstudio/filament-impersonate": "^5.6",
         "tomatophp/filament-pwa": "^5.0",
         "tomatophp/filament-settings-hub": "^5.0"
@@ -42,8 +43,7 @@
         "laravel/sail": "^1.18",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^12.5.12",
-        "spatie/laravel-ignition": "^2.0"
+        "phpunit/phpunit": "^12.5.12"
     },
     "autoload": {
         "psr-4": {
@@ -88,6 +88,9 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "platform": {
+            "php": "8.3.0"
         }
     },
     "minimum-stability": "stable",
