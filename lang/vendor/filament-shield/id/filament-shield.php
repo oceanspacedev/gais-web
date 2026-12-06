@@ -99,9 +99,9 @@ return [
         'change_applicant' => 'Ubah Pemohon',
 
         // Custom permissions
-        'view_horizon' => 'Lihat Horizon',
+        'view_horizon' => 'Lihat Horizon (termasuk retry job)',
         'view_log_viewer' => 'Lihat Log Viewer',
-        'download_log_viewer' => 'Unduh File Log',
-        'delete_log_viewer' => 'Hapus File Log',
+        'download_log_viewer' => 'Unduh file log',
+        'delete_log_viewer' => 'Hapus file log',
     ],
 ];

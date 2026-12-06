@@ -23,6 +23,7 @@ return [
         'redis:default' => 60,
         'redis:notifications' => 120,
         'redis:exports' => 120,
+        'redis-long:long-running' => 3600,
     ],
 
     'trim' => [

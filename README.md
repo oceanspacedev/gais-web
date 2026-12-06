@@ -58,7 +58,7 @@ GAIS adalah sumber data tunggal tim General Affair: siapa memegang aset apa, dok
 - Query aset dari bot WhatsApp: `gais.search_asset`, `gais.asset_history`, `gais.expiring_documents`.
 - Impor data legacy sumo-web dari panel atau CLI, idempoten.
 - Import user hanya dari JSON Talenta; import Excel untuk aset, produk, asuransi, sewa, checksheet kendaraan, dan penjualan aset antar badan usaha (massal).
-- Health check Laravel di `/up`; Horizon dan Log Viewer untuk pemegang permission observability.
+- Health check Laravel di `/up`. Horizon dan Log Viewer hanya untuk akun dengan jangkauan data penuh yang memegang permission `View:Horizon` / `View:LogViewer`; unduh dan hapus log butuh `Download:LogViewer` / `Delete:LogViewer`. Jangkauan data penuh di GAIS berarti toggle **Akses semua badan usaha** pada form user menyala.
 
 ### Di luar scope implementasi saat ini
 
@@ -334,7 +334,7 @@ flowchart TB
 | Import/export | pxlrbt/filament-excel, eightynine/filament-excel-import |
 | Notifikasi | Mail + WhatsApp (WagHub `WAG_URL` / `WAG_TOKEN`) |
 | Queue | Laravel Horizon 5 (`php artisan horizon`, `QUEUE_CONNECTION=redis`) |
-| Observability | Horizon di `/horizon`, [opcodesio/log-viewer](https://github.com/opcodesio/log-viewer) di `/log-viewer`; semuanya dijaga permission Shield |
+| Observability | Horizon di `/horizon`, [opcodesio/log-viewer](https://github.com/opcodesio/log-viewer) di `/log-viewer`; semuanya dijaga permission Shield dan syarat akses semua badan usaha |
 | Test | PHPUnit 12 / `php artisan test` |
 | Formatter | Laravel Pint |
 
@@ -672,7 +672,7 @@ Pastikan user memiliki minimal satu role. Akun tanpa role tidak dapat masuk `/ad
 
 ### Menu modul tidak muncul
 
-Menu dan widget hanya tampil bila user punya permission-nya. Periksa role di **Pengaturan > Roles**, lalu `php artisan permission:cache-reset` bila permission baru saja diubah lewat migrasi. Dokumentasi Teknis butuh `View:TechnicalDocs`, Impor Data Sumo butuh `Manage:SumoImport`, Horizon/Log Viewer butuh `View:Horizon`, `View:LogViewer`.
+Menu dan widget hanya tampil bila user punya permission-nya. Periksa role di **Pengaturan > Roles**, lalu `php artisan permission:cache-reset` bila permission baru saja diubah lewat migrasi. Dokumentasi Teknis butuh `View:TechnicalDocs`, Impor Data Sumo butuh `Manage:SumoImport`, Horizon/Log Viewer butuh `View:Horizon`, `View:LogViewer` dan akun yang toggle **Akses semua badan usaha**-nya menyala.
 
 ### Login WhatsApp
 

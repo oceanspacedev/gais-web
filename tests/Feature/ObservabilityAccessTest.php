@@ -60,8 +60,8 @@ class ObservabilityAccessTest extends TestCase
     public function test_observability_permission_labels_follow_the_app_locale(): void
     {
         $expected = [
-            'id' => ['Lihat Horizon', 'Lihat Log Viewer', 'Unduh File Log', 'Hapus File Log'],
-            'en' => ['View Horizon', 'View Log Viewer', 'Download Log Files', 'Delete Log Files'],
+            'id' => ['Lihat Horizon (termasuk retry job)', 'Lihat Log Viewer', 'Unduh file log', 'Hapus file log'],
+            'en' => ['View Horizon (including job retry)', 'View Log Viewer', 'Download Log Files', 'Delete Log Files'],
         ];
 
         foreach ($expected as $locale => $labels) {
@@ -147,15 +147,87 @@ class ObservabilityAccessTest extends TestCase
         }
     }
 
+    public function test_permissions_do_not_count_without_unrestricted_business_entity_access(): void
+    {
+        $restricted = $this->userWithRole(
+            '__observability_restricted__',
+            array_keys(ObservabilityAccess::shieldPermissions()),
+            unrestricted: false,
+        );
+
+        $this->assertFalse(ObservabilityAccess::allowed($restricted));
+        $this->assertFalse(ObservabilityAccess::canViewHorizon($restricted));
+        $this->assertFalse(ObservabilityAccess::canViewLogViewer($restricted));
+        $this->assertFalse(ObservabilityAccess::canDownloadLogs($restricted));
+        $this->assertFalse(ObservabilityAccess::canDeleteLogs($restricted));
+
+        foreach (['viewHorizon', 'viewLogViewer', 'downloadLogFile', 'downloadLogFolder', 'deleteLogFile', 'deleteLogFolder'] as $ability) {
+            $this->assertFalse(Gate::forUser($restricted)->allows($ability), $ability);
+        }
+
+        $restricted->forceFill(['access_all_business_entities' => true])->save();
+
+        $this->assertTrue(ObservabilityAccess::canViewHorizon($restricted->fresh()));
+        $this->assertTrue(ObservabilityAccess::canDeleteLogs($restricted->fresh()));
+    }
+
+    public function test_horizon_over_http_follows_view_horizon_and_unrestricted_reach(): void
+    {
+        $this->get('/horizon')->assertForbidden();
+
+        $allowed = $this->userWithRole('__observability_horizon__', [ObservabilityAccess::VIEW_HORIZON]);
+        $logsOnly = $this->userWithRole('__observability_logs__', [ObservabilityAccess::VIEW_LOG_VIEWER]);
+        $restricted = $this->userWithRole('__observability_horizon__', [ObservabilityAccess::VIEW_HORIZON], unrestricted: false);
+        $withoutPermission = $this->userWithRole('__observability_none__');
+
+        $this->actingAs($allowed)->get('/horizon')->assertOk();
+        $this->actingAs($logsOnly)->get('/horizon')->assertForbidden();
+        $this->actingAs($restricted)->get('/horizon')->assertForbidden();
+        $this->actingAs($withoutPermission)->get('/horizon')->assertForbidden();
+    }
+
+    public function test_admin_sidebar_footer_links_follow_each_permission(): void
+    {
+        $this->withoutVite();
+
+        $superAdmin = config('filament-shield.super_admin.name');
+        $horizon = 'href="'.url('/horizon').'"';
+        $logViewer = 'href="'.url('/log-viewer').'"';
+
+        $this->actingAs($this->userWithRole($superAdmin, array_keys(ObservabilityAccess::shieldPermissions())))
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee($horizon, false)
+            ->assertSee($logViewer, false);
+
+        $this->actingAs($this->userWithRole($superAdmin, [ObservabilityAccess::VIEW_LOG_VIEWER]))
+            ->get('/admin')
+            ->assertOk()
+            ->assertDontSee($horizon, false)
+            ->assertSee($logViewer, false);
+
+        $this->actingAs($this->userWithRole($superAdmin, array_keys(ObservabilityAccess::shieldPermissions()), unrestricted: false))
+            ->get('/admin')
+            ->assertOk()
+            ->assertDontSee($horizon, false)
+            ->assertDontSee($logViewer, false);
+
+        $this->actingAs($this->userWithRole($superAdmin))
+            ->get('/admin')
+            ->assertOk()
+            ->assertDontSee($horizon, false)
+            ->assertDontSee($logViewer, false);
+    }
+
     /**
      * @param  list<string>  $permissions
      */
-    private function userWithRole(string $roleName, array $permissions = []): User
+    private function userWithRole(string $roleName, array $permissions = [], bool $unrestricted = true): User
     {
         $role = Role::findOrCreate($roleName, 'web');
         $role->syncPermissions($permissions);
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['access_all_business_entities' => $unrestricted]);
         $user->assignRole($role);
 
         return $user->fresh();

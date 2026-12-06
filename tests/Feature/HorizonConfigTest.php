@@ -25,4 +25,13 @@ class HorizonConfigTest extends TestCase
             }
         }
     }
+
+    public function test_every_supervised_queue_has_a_wait_threshold(): void
+    {
+        foreach (config('horizon.defaults') as $name => $supervisor) {
+            foreach ($supervisor['queue'] as $queue) {
+                $this->assertArrayHasKey("{$supervisor['connection']}:{$queue}", config('horizon.waits'), $name);
+            }
+        }
+    }
 }

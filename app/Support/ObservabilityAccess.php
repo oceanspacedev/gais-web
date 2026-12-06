@@ -90,8 +90,14 @@ final class ObservabilityAccess
         ];
     }
 
+    /**
+     * Logs and job payloads hold every business entity's data, so the Shield
+     * permission only counts for users who already reach all entities.
+     */
     private static function granted(?Authenticatable $user, string $permission): bool
     {
-        return $user instanceof User && $user->checkPermissionTo($permission);
+        return $user instanceof User
+            && $user->hasUnrestrictedBusinessEntityAccess()
+            && $user->checkPermissionTo($permission);
     }
 }

@@ -99,7 +99,7 @@ return [
         'change_applicant' => 'Change applicant',
 
         // Custom permissions
-        'view_horizon' => 'View Horizon',
+        'view_horizon' => 'View Horizon (including job retry)',
         'view_log_viewer' => 'View Log Viewer',
         'download_log_viewer' => 'Download Log Files',
         'delete_log_viewer' => 'Delete Log Files',
