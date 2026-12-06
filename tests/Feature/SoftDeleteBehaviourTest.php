@@ -61,7 +61,7 @@ class SoftDeleteBehaviourTest extends TestCase
     public function test_trashed_records_are_read_only_until_restored(): void
     {
         $entity = BusinessEntity::create(['name' => '__sd_entity__']);
-        $user = $this->userWith(['View:AssetTransfer', 'Update:AssetTransfer', 'Delete:AssetTransfer', 'Restore:AssetTransfer', 'ForceDelete:AssetTransfer', 'Replicate:AssetTransfer'], $entity);
+        $user = $this->userWith(['View:AssetTransfer', 'Update:AssetTransfer', 'Delete:AssetTransfer', 'Restore:AssetTransfer', 'ForceDelete:AssetTransfer'], $entity);
         $transfer = $this->transfer($entity);
 
         $this->assertTrue($user->can('update', $transfer));
@@ -74,10 +74,10 @@ class SoftDeleteBehaviourTest extends TestCase
         $this->assertTrue($user->can('forceDelete', $transfer));
         $this->assertFalse($user->can('update', $transfer), 'Record di Sampah tidak boleh diubah.');
         $this->assertFalse($user->can('delete', $transfer));
-        $this->assertFalse($user->can('replicate', $transfer));
 
         $this->actingAs($user);
         $this->assertFalse(AssetTransferResource::canEdit($transfer));
+        $this->assertFalse(AssetTransferResource::canReplicate($transfer));
         $this->assertTrue(AssetTransferResource::canView($transfer));
 
         $transfer->restore();

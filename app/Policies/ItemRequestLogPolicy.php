@@ -60,14 +60,4 @@ class ItemRequestLogPolicy
     {
         return $user->can('RestoreAny:ItemRequestLog');
     }
-
-    public function replicate(User $user, ItemRequestLog $itemRequestLog): bool
-    {
-        return $user->can('Replicate:ItemRequestLog') && $this->editable($user, $itemRequestLog);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:ItemRequestLog');
-    }
 }

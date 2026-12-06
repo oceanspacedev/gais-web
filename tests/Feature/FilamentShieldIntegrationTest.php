@@ -129,6 +129,8 @@ class FilamentShieldIntegrationTest extends TestCase
                 $method = new ReflectionMethod($policy, $action);
                 $user = Mockery::mock(User::class);
                 $user->shouldReceive('can')->once()->with($permission)->andReturnTrue();
+                // RolePolicy juga mensyaratkan role super admin untuk mengubah role.
+                $user->shouldReceive('isSuperAdmin')->andReturnTrue();
                 $arguments = [$user];
 
                 if ($method->getNumberOfParameters() > 1) {

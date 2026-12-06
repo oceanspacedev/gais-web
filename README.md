@@ -533,10 +533,13 @@ Setiap deploy production (ulangi setelah `git pull`):
 ```bash
 composer install --no-dev --optimize-autoloader
 php artisan migrate --force
+php artisan permissions:sync-super-role
 php artisan optimize
 php artisan filament:optimize
 php artisan horizon:terminate
 ```
+
+`permissions:sync-super-role` membuat izin Shield yang belum ada (resource, halaman, widget, izin custom) dan memberikan semua izin ke role `super_admin`. Role itu tidak punya jalan pintas di Gate, jadi tanpa langkah ini fitur baru tidak terlihat oleh super admin. Perintahnya aman diulang, tidak menyentuh role lain, tidak melepas izin, dan tidak membuat atau mengubah file policy. Jangan jalankan `shield:generate` dengan opsi policy di server.
 
 Pakai `--no-dev` di server: dengan paket dev, Ignition merekam setiap query dan impor sumo bisa melewati `memory_limit`. Jangan jalankan `optimize` di local: perubahan `.env`, route, atau resource baru tidak terbaca sampai `php artisan optimize:clear && php artisan filament:optimize-clear`.
 
@@ -577,7 +580,7 @@ Gunakan scope kecil dan satu tujuan per branch.
 - Jangan mengubah schema melalui migration yang sudah pernah berjalan di shared environment; tambahkan migration baru.
 - Akses baru selalu lewat permission Shield (dibuat di migrasi dan diberikan ke role yang memakainya), bukan pengecekan nama role.
 - Data per badan usaha dibatasi lewat `BusinessEntityRule` (atau `AssetBusinessEntityRule`) di `visibility()` model, bukan query manual di resource.
-- Setiap model fitur memakai `HasVisibility` dan `SoftDeletes`; resource-nya `ScopesVisibleRecords` plus filter Sampah dan aksi Pulihkan, policy-nya `AuthorizesVisibleRecords` dengan dua belas metode standar Shield yang semua aksi per record-nya memanggil `visible()` (`VisibilityArchitectureTest` memeriksa semuanya), dan aturan lihat diuji dengan `Tests\Support\AssertsVisibilityContract`.
+- Setiap model fitur memakai `HasVisibility` dan `SoftDeletes`; resource-nya `ScopesVisibleRecords` plus filter Sampah dan aksi Pulihkan, policy-nya `AuthorizesVisibleRecords` dengan sepuluh metode standar Shield yang semua aksi per record-nya memanggil `visible()` (`VisibilityArchitectureTest` memeriksa semuanya), dan aturan lihat diuji dengan `Tests\Support\AssertsVisibilityContract`.
 - Daftar untuk viewer selalu lewat `Resource::getEloquentQuery()` (badge, widget, ekspor) atau `Resource::scopeToViewer()` (relation manager, halaman, service); `visibleTo()` tidak dipanggil langsung di luar `app/Access` dan `app/Models`. Satu record diperiksa lewat policy (`authorize('view', ...)`). Pengecualian yang disengaja: QR publik, integrasi WhatsApp, pengingat, dan importer yang berjalan tanpa user.
 - Record anak (detail pengajuan, pembaharuan kontrak) mengikuti induknya: policy memakai `visibleParent()` atau mendelegasikan ke policy induk, dan relation manager yang bisa mengubahnya punya filter Sampah dan aksi Pulihkan.
 - Relasi `belongsTo` ke model soft delete selalu `withTrashed()` (riwayat utuh), subquery scope yang lewat tabel itu juga `withTrashed()` (query dan policy sepakat), sedangkan select dan filter relasi memakai `withoutTrashed()`.

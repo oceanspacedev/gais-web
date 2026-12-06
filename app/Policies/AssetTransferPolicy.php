@@ -92,22 +92,6 @@ class AssetTransferPolicy
     }
 
     /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, AssetTransfer $assetTransfer): bool
-    {
-        return $user->can('Replicate:AssetTransfer') && $this->editable($user, $assetTransfer);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:AssetTransfer');
-    }
-
-    /**
      * Determine whether the user can export.
      */
     public function export(User $user): bool

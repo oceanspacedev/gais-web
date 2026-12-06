@@ -61,16 +61,6 @@ class RentPolicy
         return $user->can('RestoreAny:Rent');
     }
 
-    public function replicate(User $user, Rent $rent): bool
-    {
-        return $user->can('Replicate:Rent') && $this->editable($user, $rent);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:Rent');
-    }
-
     /**
      * Ekspor daftar ke Excel.
      */

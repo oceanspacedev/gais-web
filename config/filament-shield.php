@@ -23,6 +23,7 @@ use App\Filament\Resources\VehicleChecksheetResource;
 use App\Filament\Resources\VehicleInsuranceResource;
 use App\Models\SumoImportRun;
 use App\Support\ObservabilityAccess;
+use Apriansyahrs\MekayaTheme\Auth\MekayaChangePassword;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
@@ -60,6 +61,8 @@ return [
         'separator' => ':',
         'case' => 'pascal',
         'generate' => true,
+        // Key custom dipakai persis seperti tertulis; tanpa ini Shield mengubah hurufnya.
+        'format_custom_permission_keys' => false,
     ],
 
     'policies' => [
@@ -228,6 +231,8 @@ return [
         'exclude' => [
             Dashboard::class,
             Guide::class,
+            // Halaman profil/ganti password terbuka untuk semua pengguna; izinnya tidak pernah diperiksa.
+            MekayaChangePassword::class,
         ],
     ],
 

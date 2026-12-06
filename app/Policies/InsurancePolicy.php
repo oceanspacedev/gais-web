@@ -61,16 +61,6 @@ class InsurancePolicy
         return $user->can('RestoreAny:Insurance');
     }
 
-    public function replicate(User $user, Insurance $insurance): bool
-    {
-        return $user->can('Replicate:Insurance') && $this->editable($user, $insurance);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:Insurance');
-    }
-
     /**
      * Ekspor daftar ke Excel.
      */

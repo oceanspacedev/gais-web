@@ -90,20 +90,4 @@ class CategoryPolicy
     {
         return $user->can('RestoreAny:Category');
     }
-
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, Category $category): bool
-    {
-        return $user->can('Replicate:Category') && $this->editable($user, $category);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:Category');
-    }
 }

@@ -92,22 +92,6 @@ class VehicleChecksheetPolicy
     }
 
     /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, VehicleChecksheet $vehicleChecksheet): bool
-    {
-        return $user->can('Replicate:VehicleChecksheet') && $this->editable($user, $vehicleChecksheet);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:VehicleChecksheet');
-    }
-
-    /**
      * Determine whether the user can export.
      */
     public function export(User $user): bool

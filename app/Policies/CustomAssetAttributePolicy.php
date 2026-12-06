@@ -90,20 +90,4 @@ class CustomAssetAttributePolicy
     {
         return $user->can('RestoreAny:CustomAssetAttribute');
     }
-
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, CustomAssetAttribute $customAssetAttribute): bool
-    {
-        return $user->can('Replicate:CustomAssetAttribute') && $this->editable($user, $customAssetAttribute);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:CustomAssetAttribute');
-    }
 }

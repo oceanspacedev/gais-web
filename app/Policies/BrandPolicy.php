@@ -90,20 +90,4 @@ class BrandPolicy
     {
         return $user->can('RestoreAny:Brand');
     }
-
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, Brand $brand): bool
-    {
-        return $user->can('Replicate:Brand') && $this->editable($user, $brand);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:Brand');
-    }
 }

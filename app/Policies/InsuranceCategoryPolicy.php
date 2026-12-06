@@ -60,14 +60,4 @@ class InsuranceCategoryPolicy
     {
         return $user->can('RestoreAny:InsuranceCategory');
     }
-
-    public function replicate(User $user, InsuranceCategory $insuranceCategory): bool
-    {
-        return $user->can('Replicate:InsuranceCategory') && $this->editable($user, $insuranceCategory);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:InsuranceCategory');
-    }
 }

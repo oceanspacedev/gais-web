@@ -60,14 +60,4 @@ class AreaPolicy
     {
         return $user->can('RestoreAny:Area');
     }
-
-    public function replicate(User $user, Area $area): bool
-    {
-        return $user->can('Replicate:Area') && $this->editable($user, $area);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:Area');
-    }
 }

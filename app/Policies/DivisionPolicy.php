@@ -90,20 +90,4 @@ class DivisionPolicy
     {
         return $user->can('RestoreAny:Division');
     }
-
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, Division $division): bool
-    {
-        return $user->can('Create:Division') && $this->editable($user, $division);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:Division');
-    }
 }

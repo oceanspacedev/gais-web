@@ -60,14 +60,4 @@ class ProblemReportCategoryPolicy
     {
         return $user->can('RestoreAny:ProblemReportCategory');
     }
-
-    public function replicate(User $user, ProblemReportCategory $problemReportCategory): bool
-    {
-        return $user->can('Replicate:ProblemReportCategory') && $this->editable($user, $problemReportCategory);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:ProblemReportCategory');
-    }
 }

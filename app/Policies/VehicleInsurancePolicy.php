@@ -64,16 +64,6 @@ class VehicleInsurancePolicy
         return $user->can('RestoreAny:VehicleInsurance');
     }
 
-    public function replicate(User $user, VehicleInsurance $insurance): bool
-    {
-        return $user->can('Replicate:VehicleInsurance') && $this->editable($user, $insurance);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:VehicleInsurance');
-    }
-
     /**
      * Ekspor daftar ke Excel.
      */

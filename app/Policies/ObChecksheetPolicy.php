@@ -96,35 +96,11 @@ class ObChecksheetPolicy
     }
 
     /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, ObChecksheet $obChecksheet): bool
-    {
-        return $user->can('Replicate:ObChecksheet') && $this->editable($user, $obChecksheet);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:ObChecksheet');
-    }
-
-    /**
      * Determine whether the user can export.
      */
     public function export(User $user): bool
     {
         return $user->can('Export:ObChecksheet');
-    }
-
-    /**
-     * Determine whether the user can import.
-     */
-    public function import(User $user): bool
-    {
-        return $user->can('Import:ObChecksheet');
     }
 
     /**

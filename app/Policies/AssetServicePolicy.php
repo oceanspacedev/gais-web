@@ -93,14 +93,4 @@ class AssetServicePolicy
     {
         return $assetService->created_by === $user->id || $assetService->serviced_by_user_id === $user->id;
     }
-
-    public function replicate(User $user, AssetService $assetService): bool
-    {
-        return $user->can('Replicate:AssetService') && $this->editable($user, $assetService);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:AssetService');
-    }
 }

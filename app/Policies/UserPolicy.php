@@ -91,22 +91,6 @@ class UserPolicy
     }
 
     /**
-     * Determine whether the user can bulk restore.
-     */
-    public function replicate(User $user, ?User $model = null): bool
-    {
-        return $user->can('Replicate:User') && $this->visibleUser($user, $model);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:User');
-    }
-
-    /**
      * Determine whether the user can import.
      */
     public function import(User $user): bool

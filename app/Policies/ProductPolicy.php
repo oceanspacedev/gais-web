@@ -61,16 +61,6 @@ class ProductPolicy
         return $user->can('RestoreAny:Product');
     }
 
-    public function replicate(User $user, Product $product): bool
-    {
-        return $user->can('Replicate:Product') && $this->editable($user, $product);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:Product');
-    }
-
     /**
      * Ekspor daftar ke Excel.
      */

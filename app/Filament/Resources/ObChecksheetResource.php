@@ -613,7 +613,7 @@ class ObChecksheetResource extends Resource
     public static function officeBoyOptions(): array
     {
         return User::query()
-            ->whereHas('roles', fn (Builder $query) => $query->where('name', 'office_boy'))
+            ->whereHas('roles', fn (Builder $query) => $query->where('name', User::OFFICE_BOY_ROLE))
             ->orderBy('name')
             ->pluck('name', 'id')
             ->all();

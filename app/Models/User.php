@@ -47,6 +47,11 @@ class User extends Authenticatable implements FilamentUser, HasName
     public const GENERAL_AFFAIR_ROLE = 'general_affair';
 
     /**
+     * Role petugas kebersihan: hanya pemegangnya yang bisa diberi tugas OB.
+     */
+    public const OFFICE_BOY_ROLE = 'office_boy';
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
@@ -292,9 +297,25 @@ class User extends Authenticatable implements FilamentUser, HasName
         return $username !== '' && in_array($username, $sharedUsernames, true);
     }
 
+    public static function superAdminRoleName(): string
+    {
+        return (string) config('filament-shield.super_admin.name', 'super_admin');
+    }
+
+    /**
+     * Role yang dicari aplikasi lewat namanya, jadi tidak boleh diganti nama
+     * atau dihapus dari halaman Roles.
+     *
+     * @return list<string>
+     */
+    public static function systemRoleNames(): array
+    {
+        return [self::superAdminRoleName(), self::GENERAL_AFFAIR_ROLE, self::OFFICE_BOY_ROLE];
+    }
+
     public function isSuperAdmin(): bool
     {
-        return $this->hasRole(config('filament-shield.super_admin.name', 'super_admin'));
+        return $this->hasRole(self::superAdminRoleName());
     }
 
     /**

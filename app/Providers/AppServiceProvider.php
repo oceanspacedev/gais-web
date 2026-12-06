@@ -39,9 +39,9 @@ use App\Models\SecurityChecklistItem;
 use App\Models\SecurityChecksheet;
 use App\Models\Task;
 use App\Models\UnitType;
+use App\Models\User;
 use App\Models\VehicleInsurance;
 use App\Models\VehicleInsuranceUpdate;
-use App\Policies\ActivityPolicy;
 use App\Policies\AreaPolicy;
 use App\Policies\AssetSalePolicy;
 use App\Policies\AssetServicePolicy;
@@ -84,6 +84,7 @@ use BezhanSalleh\FilamentExceptions\Models\Exception;
 use BezhanSalleh\LanguageSwitch\Enums\TriggerStyle;
 use BezhanSalleh\LanguageSwitch\LanguageSwitch;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\ExportAction;
 use Filament\Actions\ExportBulkAction;
 use Filament\Actions\Exports\Jobs\CreateXlsxFile;
@@ -115,8 +116,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
-use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use STS\FilamentImpersonate\Events\EnterImpersonation;
@@ -166,6 +167,7 @@ class AppServiceProvider extends ServiceProvider
         Livewire::component('email-login', EmailLogin::class);
         ObservabilityAccess::register();
         $this->registerAuthorization();
+        $this->protectSystemRoles();
         $this->logImpersonation();
         $this->configureHttps();
         $this->configureLivewireUploads();
@@ -248,6 +250,35 @@ class AppServiceProvider extends ServiceProvider
         }
     }
 
+    /**
+     * Aplikasi mencari role ini lewat namanya (User::systemRoleNames()), jadi
+     * tidak boleh diganti nama atau dihapus dari halaman Roles. Dijaga di event
+     * model supaya berlaku juga di luar halaman itu.
+     */
+    protected function protectSystemRoles(): void
+    {
+        $isSystemRole = fn (?string $name): bool => in_array($name, User::systemRoleNames(), true);
+
+        Role::deleting(fn (Role $role): bool => ! $isSystemRole($role->name));
+
+        Role::updating(function (Role $role) use ($isSystemRole): void {
+            if ($role->isDirty('name') && $isSystemRole($role->getOriginal('name'))) {
+                throw ValidationException::withMessages([
+                    'data.name' => 'Nama role sistem tidak boleh diubah karena dipakai langsung oleh aplikasi.',
+                ]);
+            }
+        });
+
+        // Penghapusan yang dibatalkan model tidak memberi tahu apa-apa; jelaskan alasannya.
+        DeleteAction::configureUsing(function (DeleteAction $action) use ($isSystemRole): void {
+            $blocked = fn (?Model $record): bool => $record instanceof Role && $isSystemRole($record->name);
+
+            $action
+                ->failureNotificationTitle(fn (?Model $record): ?string => $blocked($record) ? 'Data tidak dapat dihapus' : null)
+                ->failureNotificationBody(fn (?Model $record): ?string => $blocked($record) ? 'Role sistem dipakai langsung oleh aplikasi dan tidak boleh dihapus.' : null);
+        });
+    }
+
     protected function registerAuthorization(): void
     {
         Gate::policy(AssetSale::class, AssetSalePolicy::class);
@@ -258,7 +289,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(SecurityChecklistItem::class, SecurityChecklistItemPolicy::class);
         Gate::policy(ObRoom::class, ObRoomPolicy::class);
         Gate::policy(ObShift::class, ObShiftPolicy::class);
-        Gate::policy(Activity::class, ActivityPolicy::class);
         Gate::policy(Exception::class, ExceptionPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(Task::class, TaskPolicy::class);

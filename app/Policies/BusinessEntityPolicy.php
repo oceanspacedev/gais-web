@@ -90,20 +90,4 @@ class BusinessEntityPolicy
     {
         return $user->can('RestoreAny:BusinessEntity');
     }
-
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, BusinessEntity $businessEntity): bool
-    {
-        return $user->can('Replicate:BusinessEntity') && $this->editable($user, $businessEntity);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:BusinessEntity');
-    }
 }

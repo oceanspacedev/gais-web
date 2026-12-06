@@ -60,14 +60,4 @@ class ItemRequestTypePolicy
     {
         return $user->can('RestoreAny:ItemRequestType');
     }
-
-    public function replicate(User $user, ItemRequestType $itemRequestType): bool
-    {
-        return $user->can('Replicate:ItemRequestType') && $this->editable($user, $itemRequestType);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:ItemRequestType');
-    }
 }

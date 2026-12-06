@@ -90,20 +90,4 @@ class VendorPolicy
     {
         return $user->can('RestoreAny:Vendor');
     }
-
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, Vendor $vendor): bool
-    {
-        return $user->can('Replicate:Vendor') && $this->editable($user, $vendor);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:Vendor');
-    }
 }

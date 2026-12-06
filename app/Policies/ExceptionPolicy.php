@@ -89,20 +89,4 @@ class ExceptionPolicy
     {
         return $user->can('RestoreAny:Exception');
     }
-
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, Exception $exception): bool
-    {
-        return $user->can('Replicate:Exception');
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:Exception');
-    }
 }

@@ -60,14 +60,4 @@ class ObShiftPolicy
     {
         return $user->can('RestoreAny:ObShift');
     }
-
-    public function replicate(User $user, ObShift $shift): bool
-    {
-        return $user->can('Replicate:ObShift') && $this->editable($user, $shift);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:ObShift');
-    }
 }

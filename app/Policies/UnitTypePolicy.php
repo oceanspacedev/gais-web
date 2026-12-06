@@ -60,14 +60,4 @@ class UnitTypePolicy
     {
         return $user->can('RestoreAny:UnitType');
     }
-
-    public function replicate(User $user, UnitType $unitType): bool
-    {
-        return $user->can('Replicate:UnitType') && $this->editable($user, $unitType);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:UnitType');
-    }
 }

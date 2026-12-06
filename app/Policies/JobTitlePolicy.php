@@ -90,20 +90,4 @@ class JobTitlePolicy
     {
         return $user->can('RestoreAny:JobTitle');
     }
-
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, JobTitle $jobTitle): bool
-    {
-        return $user->can('Replicate:JobTitle') && $this->editable($user, $jobTitle);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:JobTitle');
-    }
 }

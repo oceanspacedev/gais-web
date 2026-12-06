@@ -60,14 +60,4 @@ class ObRoomPolicy
     {
         return $user->can('RestoreAny:ObRoom');
     }
-
-    public function replicate(User $user, ObRoom $room): bool
-    {
-        return $user->can('Replicate:ObRoom') && $this->editable($user, $room);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:ObRoom');
-    }
 }
