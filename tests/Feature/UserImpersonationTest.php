@@ -58,7 +58,7 @@ class UserImpersonationTest extends TestCase
     {
         app()->setLocale('id');
 
-        $this->assertSame('Masuk sebagai', FilamentShield::getAffixLabel('impersonate'));
+        $this->assertSame('Masuk sebagai akun lain', FilamentShield::getAffixLabel('impersonate'));
         $this->assertSame('Masuk sebagai', __('filament-impersonate::action.label'));
         $this->assertSame('Masuk sebagai Budi?', __('filament-impersonate::action.modal_heading', ['name' => 'Budi']));
         $this->assertSame('Anda sedang masuk sebagai', __('filament-impersonate::banner.impersonating'));
@@ -66,7 +66,7 @@ class UserImpersonationTest extends TestCase
 
         app()->setLocale('en');
 
-        $this->assertSame('Impersonate', FilamentShield::getAffixLabel('impersonate'));
+        $this->assertSame('Sign in as another account', FilamentShield::getAffixLabel('impersonate'));
         $this->assertSame('Sign in as', __('filament-impersonate::action.label'));
         $this->assertSame('You are signed in as', __('filament-impersonate::banner.impersonating'));
         $this->assertSame('Back to my account', __('filament-impersonate::banner.leave'));

@@ -78,7 +78,7 @@ return [
         'replicate' => 'Replicate',
         'export' => 'Export',
         'import' => 'Import',
-        'impersonate' => 'Impersonate',
+        'impersonate' => 'Sign in as another account',
         'manage_stock' => 'Manage Stock BA',
         'manage_condition' => 'Manage Condition (Sold/Damaged/Lost/Repair)',
         'repair_validation' => 'Repair Recipient Validation',
