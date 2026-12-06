@@ -84,7 +84,7 @@ Menu panel dikelompokkan per modul; urutan grup diatur di `AdminPanelProvider::n
 | Lapor Gangguan | Laporan gangguan, jenis gangguan | sumo-web | Satu laporan terbuka per pelapor; konfirmasi otomatis 24 jam setelah ditutup; ekspor laporan per rentang tanggal dengan kolom sumo |
 | Asuransi & Sewa | Asuransi, sewa, penyedia asuransi, kategori asuransi, cakupan asuransi | sumo-web | Riwayat perubahan kontrak di tab Updates; pengingat jatuh tempo via WhatsApp; impor dari template dan ekspor semua kontrak dengan kolom yang sama, plus impor/ekspor baris pembaharuan per kontrak |
 | Organisasi | Users, badan usaha, divisi, area, jabatan, lokasi | Shelf | Halaman user punya tab Aset Dipegang, BA, Pengajuan Barang, Approval Pengajuan, Laporan Gangguan. Import user hanya dari JSON Talenta; ekspor Excel user (kolom sumo) untuk pemegang `Export:User` |
-| Pengaturan (collapsed) | Roles (Shield), site/PWA settings, Notifikasi WA, Impor Data Sumo, Exceptions, tautan Horizon dan Log Viewer | campuran | Tiap item dijaga permission masing-masing |
+| Pengaturan (collapsed) | Roles (Shield), site/PWA settings, Notifikasi WA, Impor Data Sumo, Exceptions | campuran | Tiap item dijaga permission masing-masing. Tautan Horizon dan Log Viewer ada di kaki sidebar, di luar grup ini |
 
 Di luar grup: **Dasbor** (`App\Filament\Pages\Dashboard`: kartu **Perlu Tindakan** lintas modul, lalu satu seksi lipat per modul berisi 33 widget statistik/grafik/tabel; tiap widget dijaga izin `View:{NamaKelas}` dan seksi tanpa widget yang boleh dilihat tidak dirender, lihat [Dasbor manajemen](#dasbor-manajemen)), **Panduan** (`/admin/panduan`, semua user yang login), dan **Dokumentasi Teknis** (`/admin/dokumentasi-teknis`, permission `View:TechnicalDocs`).
 
@@ -122,9 +122,9 @@ Surface di luar panel:
 
 ## Role dan hak akses
 
-Hak akses ditentukan **permission Filament Shield** pada role, lalu dipersempit policy di [`app/Policies`](app/Policies). Nama role tidak pernah dicek di kode (`PermissionOnlyAuthorizationTest`); permission custom dibuat lewat migrasi dan diberikan ke role yang memang memakainya.
+Hak akses ditentukan **permission Filament Shield** pada role, lalu dipersempit policy di [`app/Policies`](app/Policies). Nama role tidak dipakai untuk menentukan hak akses (`PermissionOnlyAuthorizationTest`); nama `general_affair` hanya dipakai alur kerja, untuk menentukan siapa petugas GA. Permission custom dibuat lewat migrasi dan diberikan ke role yang memang memakainya.
 
-`User::canAccessPanel()` mengizinkan masuk `/admin` hanya jika user memiliki minimal satu role.
+`User::canAccessPanel()` mengizinkan masuk `/admin` selama login akun tidak dinonaktifkan. Tanpa role, user masuk tetapi tidak melihat menu yang dijaga permission.
 
 ### Batas badan usaha
 
@@ -442,7 +442,7 @@ Blok inti mengikuti skeleton Laravel 12 (`CACHE_STORE`, `MAIL_SCHEME`, `BROADCAS
 | `REDIS_CLIENT` / `REDIS_HOST` / `REDIS_PASSWORD` / `REDIS_PORT` | Ya | Koneksi Redis untuk Horizon |
 | `REDIS_QUEUE_RETRY_AFTER` / `REDIS_QUEUE_BLOCK_FOR` | Tidak | Parameter koneksi queue Redis |
 | `HORIZON_PATH` | Tidak | UI Horizon; default `horizon` |
-| `LOG_VIEWER_ENABLED` / `LOG_VIEWER_PATH` / `LOG_VIEWER_API_STATEFUL_DOMAINS` | Tidak | UI Log Viewer (default `/log-viewer`); isi domain stateful bila app dibuka dari host lain |
+| `LOG_VIEWER_ENABLED` / `LOG_VIEWER_PATH` | Tidak | UI Log Viewer (default `/log-viewer`) |
 | `BROADCAST_CONNECTION` | Tidak | Default Laravel 12 `log` |
 | `MAIL_*` | Untuk email | Default `MAIL_MAILER=log`. Tombol login **Email** hanya muncul bila `MAIL_MAILER` bukan `log`/`array` dan `MAIL_FROM_ADDRESS` terisi |
 | `EMAIL_LOGIN_EXPIRES_IN` | Tidak | Masa berlaku kode dan magic link login email; default `600` detik |
@@ -538,13 +538,13 @@ Pakai `--no-dev` di server: dengan paket dev, Ignition merekam setiap query dan 
 
 ## Workflow development
 
-Branch default repositori adalah `main`. Buat cabang pekerjaan dari `main` dengan pola `feat/<scope>`, `fix/<scope>`, atau `docs/<scope>`, dan masukkan ke `main` lewat pull request. Pesan commit mengikuti Conventional Commits berbahasa Inggris (`feat: ...`, `fix: ...`, `test: ...`, `docs: ...`).
+Branch `staging` adalah branch integrasi dan `main` branch rilis produksi. Buat cabang pekerjaan dari `staging` dengan pola `feat/<scope>`, `fix/<scope>`, atau `docs/<scope>`, masukkan ke `staging` lewat pull request, uji di staging, lalu rilis dengan pull request `staging` → `main`. Pesan commit mengikuti Conventional Commits berbahasa Inggris (`feat: ...`, `fix: ...`, `test: ...`, `docs: ...`).
 
 ### Memulai pekerjaan
 
 ```bash
-git switch main
-git pull --ff-only origin main
+git switch staging
+git pull --ff-only origin staging
 git switch -c feat/<nama-fitur>
 ```
 

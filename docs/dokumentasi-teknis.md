@@ -55,7 +55,7 @@ Monolit Laravel 13 dengan panel Filament 5 (Livewire 4). Tidak ada SPA dan tidak
 
 | Kebutuhan | Paket | Versi |
 | --- | --- | --- |
-| Role & permission | Filament Shield, Spatie Permission | 4.3.1 / 7.4.2 |
+| Role & permission | Filament Shield, Spatie Permission | 4.3.1 / 8.5.2 |
 | Queue | Laravel Horizon + Redis | 5.52.0 |
 | Monitoring | log-viewer, filament-exceptions | 3.x / 4.x |
 | PDF | barryvdh/laravel-dompdf | 3.1.2 |
@@ -334,7 +334,7 @@ Akses ditentukan **permission** Shield, bukan nama role. Setelah itu dipersempit
 
 ### Tiga lapis akses
 
-1. **Masuk panel.** `User::canAccessPanel()` hanya mengizinkan user yang punya minimal satu role. Login lewat username/email, OTP WhatsApp (`PhoneLogin`), atau kode/magic link email (`EmailLogin`). Registrasi, reset password, dan profil default dimatikan.
+1. **Masuk panel.** `User::canAccessPanel()` mengizinkan setiap user yang login-nya tidak dinonaktifkan; role tidak disyaratkan. Login lewat username/email, OTP WhatsApp (`PhoneLogin`), atau kode/magic link email (`EmailLogin`). Registrasi, reset password, dan profil default dimatikan.
 2. **Permission per aksi.** Policy di `app/Policies` hasil `shield:generate`, format `ViewAny:Asset`, `Create:ItemRequest`, dst. Permission custom dibuat lewat migration, misalnya `ManageStock:AssetTransfer`, `Export:Asset`, `ViewAll:ItemRequest`.
 3. **Badan usaha.** `HasBusinessEntityAccess` + `BusinessEntityRule` (aset: `AssetBusinessEntityRule`) di `visibility()` model: user dengan `access_all_business_entities` melihat semua; user lain melihat badan usaha asal + yang dicentang di `business_entity_user`.
 
