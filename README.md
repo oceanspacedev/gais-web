@@ -541,6 +541,9 @@ php artisan horizon:terminate
 
 `permissions:sync-super-role` membuat izin Shield yang belum ada (resource, halaman, widget, izin custom) dan memberikan semua izin ke role `super_admin`. Role itu tidak punya jalan pintas di Gate, jadi tanpa langkah ini fitur baru tidak terlihat oleh super admin. Perintahnya aman diulang, tidak menyentuh role lain, tidak melepas izin, dan tidak membuat atau mengubah file policy. Jangan jalankan `shield:generate` dengan opsi policy di server.
 
+`php artisan permissions:prune-stale` menampilkan baris izin yang tidak ada di katalog Shield (sisa penamaan lama) beserta jumlah role dan user pemegangnya; baris itu baru dihapus bila dijalankan dengan `--force`, setelah daftarnya dibaca.
+`php artisan foundation:audit` hanya membaca: mencetak data yang perlu dicek di tiap server sebelum rilis (APP_ENV, prefix cache/Redis/Horizon, pemegang izin observability dan impersonate, sisa Pulse, role sistem).
+
 Pakai `--no-dev` di server: dengan paket dev, Ignition merekam setiap query dan impor sumo bisa melewati `memory_limit`. Jangan jalankan `optimize` di local: perubahan `.env`, route, atau resource baru tidak terbaca sampai `php artisan optimize:clear && php artisan filament:optimize-clear`.
 
 ## Workflow development

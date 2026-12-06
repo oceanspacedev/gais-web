@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
-use Filament\Facades\Filament;
+use App\Support\PermissionCatalog;
 use Illuminate\Console\Command;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -18,16 +18,16 @@ use Spatie\Permission\PermissionRegistrar;
  */
 class SyncSuperRolePermissions extends Command
 {
-    private const PANEL = 'admin';
-
     protected $signature = 'permissions:sync-super-role';
 
     protected $description = 'Buat izin yang belum ada dan berikan semua izin ke role super admin';
 
     public function handle(): int
     {
+        // Dibaca lebih dulu: katalog memuat ulang config Shield bila config di-cache.
+        $catalog = PermissionCatalog::names();
         $name = User::superAdminRoleName();
-        $guard = Filament::getPanel(self::PANEL)->getAuthGuard();
+        $guard = PermissionCatalog::guard();
         $role = Role::query()->where('name', $name)->where('guard_name', $guard)->first();
 
         if ($role === null) {
@@ -40,18 +40,11 @@ class SyncSuperRolePermissions extends Command
         $existing = $permissions()->count();
         $held = $role->permissions()->count();
 
-        // Opsi "permissions" hanya membuat baris izin; policy tidak dibuat.
-        $exitCode = $this->callSilently('shield:generate', [
-            '--all' => true,
-            '--option' => 'permissions',
-            '--panel' => self::PANEL,
-            '--no-interaction' => true,
-        ]);
-
-        if ($exitCode !== self::SUCCESS) {
-            $this->error('shield:generate gagal membuat izin.');
-
-            return self::FAILURE;
+        // Baris dibuat langsung dari katalog yang sama dengan permissions:prune-stale.
+        // shield:generate tidak dipanggil, jadi policy tidak dibuat atau diubah.
+        // firstOrCreate: di MySQL nama yang hanya beda huruf besar-kecil dianggap sama oleh index unik.
+        foreach (array_diff($catalog, $permissions()->pluck('name')->all()) as $permission) {
+            Permission::query()->firstOrCreate(['name' => $permission, 'guard_name' => $guard]);
         }
 
         $missing = $permissions()->whereNotIn('id', $role->permissions()->select('permissions.id'))->get();
