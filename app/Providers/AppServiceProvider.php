@@ -74,6 +74,7 @@ use App\Policies\UnitTypePolicy;
 use App\Policies\VehicleInsurancePolicy;
 use App\Policies\VehicleInsuranceUpdatePolicy;
 use App\Services\ItemRequestWorkflow;
+use App\Support\AuditedImpersonateManager;
 use App\Support\IndexedPermissionRegistrar;
 use App\Support\MekayaAssets;
 use App\Support\ObservabilityAccess;
@@ -120,6 +121,7 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use STS\FilamentImpersonate\Events\EnterImpersonation;
 use STS\FilamentImpersonate\Events\LeaveImpersonation;
+use STS\FilamentImpersonate\ImpersonateManager;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -129,6 +131,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->registerQueuedFilamentJobs();
+
+        // Logs the end of an impersonation that the package ends silently (logout, new login).
+        $this->app->scoped(ImpersonateManager::class, AuditedImpersonateManager::class);
     }
 
     /**
@@ -211,7 +216,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Proyek belum memakai activity log, jadi masuk dan keluar "Login Sebagai"
+     * Proyek belum memakai activity log, jadi masuk dan keluar "Masuk sebagai"
      * dicatat ke log aplikasi agar tetap bisa diaudit.
      */
     protected function logImpersonation(): void

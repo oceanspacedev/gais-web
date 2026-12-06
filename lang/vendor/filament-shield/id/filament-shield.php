@@ -78,7 +78,7 @@ return [
         'restore_any' => 'Pulihkan Semua',
         'export' => 'Ekspor',
         'import' => 'Impor',
-        'impersonate' => 'Login Sebagai',
+        'impersonate' => 'Masuk sebagai',
         'manage_stock' => 'Kelola BA Stok',
         'manage_condition' => 'Kelola Kondisi (Jual/Rusak/Hilang/Perbaikan)',
         'repair_validation' => 'Perbaiki Validasi Penerima',
