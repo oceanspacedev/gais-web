@@ -57,7 +57,7 @@ Monolit Laravel 13 dengan panel Filament 5 (Livewire 4). Tidak ada SPA dan tidak
 | --- | --- | --- |
 | Role & permission | Filament Shield, Spatie Permission | 4.3.1 / 7.4.2 |
 | Queue | Laravel Horizon + Redis | 5.52.0 |
-| Monitoring | Laravel Pulse, log-viewer, filament-exceptions | 1.11.0 / 3.x / 4.x |
+| Monitoring | log-viewer, filament-exceptions | 3.x / 4.x |
 | PDF | barryvdh/laravel-dompdf | 3.1.2 |
 | Excel | filament-excel, filament-excel-import, PhpSpreadsheet | 3.6.1 / 4.0.0 / 1.30.5 |
 | QR code | endroid/qr-code | 5.1.0 |
@@ -324,7 +324,7 @@ Setiap domain terhubung ke inti lewat `user_id` dan/atau `business_entity_id`.
 ### Tabel bawaan dan soft delete
 
 - **Spatie:** `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`.
-- **Paket lain:** `activity_log`, `settings`, `pulse_*`, `filament_exceptions_table`, `jobs`, `failed_jobs`, `exports`, `personal_access_tokens`.
+- **Paket lain:** `activity_log`, `settings`, `filament_exceptions_table`, `jobs`, `failed_jobs`, `exports`, `personal_access_tokens`.
 - **Soft delete:** semua model fitur kecuali `users` dan `asset_qr_label_histories` (lihat bab Akses). Hapus dari panel hanya mengisi `deleted_at`; filter Sampah memulihkannya.
 
 ## Akses & permission

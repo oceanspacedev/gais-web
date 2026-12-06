@@ -88,7 +88,6 @@ class PermissionOnlyAuthorizationTest extends TestCase
             $this->assertFalse($user->canManageStockTransfers(), $roleName);
             $this->assertFalse($user->hasUnrestrictedBusinessEntityAccess(), $roleName);
             $this->assertFalse(Gate::forUser($user)->allows('viewHorizon'), $roleName);
-            $this->assertFalse(Gate::forUser($user)->allows('viewPulse'), $roleName);
         }
     }
 

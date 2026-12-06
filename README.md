@@ -58,7 +58,7 @@ GAIS adalah sumber data tunggal tim General Affair: siapa memegang aset apa, dok
 - Query aset dari bot WhatsApp: `gais.search_asset`, `gais.asset_history`, `gais.expiring_documents`.
 - Impor data legacy sumo-web dari panel atau CLI, idempoten.
 - Import user hanya dari JSON Talenta; import Excel untuk aset, produk, asuransi, sewa, checksheet kendaraan, dan penjualan aset antar badan usaha (massal).
-- Health check Laravel di `/up`; Horizon, Pulse, dan Log Viewer untuk pemegang permission observability.
+- Health check Laravel di `/up`; Horizon dan Log Viewer untuk pemegang permission observability.
 
 ### Di luar scope implementasi saat ini
 
@@ -173,7 +173,7 @@ Pengajuan barang dan laporan gangguan dulu dibuat lewat akun bersama toko/divisi
 
 Impor sumo memetakan role lama ke empat role terakhir dan menambahkan permission per divisi (HCM mengelola asuransi/sewa/master, AUDIT mengisi catatan audit, MIS-IT melihat semua pengajuan) sesuai `config/sumo-import.php`.
 
-Permission custom yang perlu diketahui: `ManageStock:AssetTransfer`, `Export:Asset`, `Import:Asset`, `Export:AssetSale`, `Import:AssetSale`, `ViewAll:ItemRequest`, `ApproveAccounting:ItemRequest`, `ApproveManager:ItemRequest`, `Process:ItemRequest`, `Audit:ItemRequest`, `ChangeApplicant:ItemRequest`, `ViewAll:ProblemReport`, `Process:ProblemReport`, `View:WaNotificationSettings`, `View:ScanItemRequestQr`, `View:ScanProductQr`, `View:TechnicalDocs`, `Manage:SumoImport`, `View:Horizon`, `View:LogViewer`, `Download:LogViewer`, `Delete:LogViewer`, `View:Pulse`, `Impersonate:User`, dan `View:{NamaKelas}` untuk tiap widget dashboard. Setelah mengubah permission lewat kode, jalankan `php artisan permission:cache-reset`.
+Permission custom yang perlu diketahui: `ManageStock:AssetTransfer`, `Export:Asset`, `Import:Asset`, `Export:AssetSale`, `Import:AssetSale`, `ViewAll:ItemRequest`, `ApproveAccounting:ItemRequest`, `ApproveManager:ItemRequest`, `Process:ItemRequest`, `Audit:ItemRequest`, `ChangeApplicant:ItemRequest`, `ViewAll:ProblemReport`, `Process:ProblemReport`, `View:WaNotificationSettings`, `View:ScanItemRequestQr`, `View:ScanProductQr`, `View:TechnicalDocs`, `Manage:SumoImport`, `View:Horizon`, `View:LogViewer`, `Download:LogViewer`, `Delete:LogViewer`, `Impersonate:User`, dan `View:{NamaKelas}` untuk tiap widget dashboard. Setelah mengubah permission lewat kode, jalankan `php artisan permission:cache-reset`.
 
 ### Akun uji development
 
@@ -334,7 +334,7 @@ flowchart TB
 | Import/export | pxlrbt/filament-excel, eightynine/filament-excel-import |
 | Notifikasi | Mail + WhatsApp (WagHub `WAG_URL` / `WAG_TOKEN`) |
 | Queue | Laravel Horizon 5 (`php artisan horizon`, `QUEUE_CONNECTION=redis`) |
-| Observability | Horizon di `/horizon`, Laravel Pulse di `/pulse`, [opcodesio/log-viewer](https://github.com/opcodesio/log-viewer) di `/log-viewer`; semuanya dijaga permission Shield |
+| Observability | Horizon di `/horizon`, [opcodesio/log-viewer](https://github.com/opcodesio/log-viewer) di `/log-viewer`; semuanya dijaga permission Shield |
 | Test | PHPUnit 12 / `php artisan test` |
 | Formatter | Laravel Pint |
 
@@ -672,7 +672,7 @@ Pastikan user memiliki minimal satu role. Akun tanpa role tidak dapat masuk `/ad
 
 ### Menu modul tidak muncul
 
-Menu dan widget hanya tampil bila user punya permission-nya. Periksa role di **Pengaturan > Roles**, lalu `php artisan permission:cache-reset` bila permission baru saja diubah lewat migrasi. Dokumentasi Teknis butuh `View:TechnicalDocs`, Impor Data Sumo butuh `Manage:SumoImport`, Horizon/Log Viewer/Pulse butuh `View:Horizon`, `View:LogViewer`, `View:Pulse`.
+Menu dan widget hanya tampil bila user punya permission-nya. Periksa role di **Pengaturan > Roles**, lalu `php artisan permission:cache-reset` bila permission baru saja diubah lewat migrasi. Dokumentasi Teknis butuh `View:TechnicalDocs`, Impor Data Sumo butuh `Manage:SumoImport`, Horizon/Log Viewer butuh `View:Horizon`, `View:LogViewer`.
 
 ### Login WhatsApp
 

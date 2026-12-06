@@ -103,6 +103,5 @@ return [
         'view_log_viewer' => 'Lihat Log Viewer',
         'download_log_viewer' => 'Unduh File Log',
         'delete_log_viewer' => 'Hapus File Log',
-        'view_pulse' => 'Lihat Pulse',
     ],
 ];

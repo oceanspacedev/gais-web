@@ -103,6 +103,5 @@ return [
         'view_log_viewer' => 'View Log Viewer',
         'download_log_viewer' => 'Download Log Files',
         'delete_log_viewer' => 'Delete Log Files',
-        'view_pulse' => 'View Pulse',
     ],
 ];
