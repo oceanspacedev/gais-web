@@ -609,6 +609,8 @@ Sebelum membuka PR, pastikan:
 
 `phpunit.xml` **tidak** mengunci `DB_CONNECTION` ke SQLite in-memory (baris itu dikomentari). Feature test berjalan di database `.env` dengan `DatabaseTransactions`, jadi database development harus sudah dimigrasi. Tes di `tests/Unit` yang memperluas `PHPUnit\Framework\TestCase` (termasuk tes README ini, `ReadmeOnboardingDocumentTest`) tidak membutuhkan database.
 
+Di mesin bersih, siapkan database MySQL khusus tes (jangan pernah database yang berisi data nyata), arahkan `DB_*` ke sana lewat `.env` atau variabel environment, lalu migrasikan sebelum menjalankan tes: `php artisan migrate --force` (tanpa seeder; role dan izin yang dibutuhkan tes dibuat migrasi atau oleh tesnya sendiri). Tes tidak membutuhkan `npm run build` karena `tests/TestCase.php` memanggil `withoutVite()`. File SQLite yang sudah dimigrasi juga bisa dipakai, tetapi MySQL adalah acuannya karena collation-nya tidak membedakan huruf besar-kecil, sama seperti production.
+
 ```bash
 php artisan test
 php artisan test --filter=NamaTest

@@ -43,8 +43,15 @@ class SyncSuperRolePermissions extends Command
         // Baris dibuat langsung dari katalog yang sama dengan permissions:prune-stale.
         // shield:generate tidak dipanggil, jadi policy tidak dibuat atau diubah.
         // firstOrCreate: di MySQL nama yang hanya beda huruf besar-kecil dianggap sama oleh index unik.
+        // Baris seperti itu tidak memberi izin katalognya (Spatie membandingkan nama secara persis), jadi dilaporkan.
+        $conflicts = [];
+
         foreach (array_diff($catalog, $permissions()->pluck('name')->all()) as $permission) {
-            Permission::query()->firstOrCreate(['name' => $permission, 'guard_name' => $guard]);
+            $row = Permission::query()->firstOrCreate(['name' => $permission, 'guard_name' => $guard]);
+
+            if ($row->name !== $permission) {
+                $conflicts[$permission] = $row->name;
+            }
         }
 
         $missing = $permissions()->whereNotIn('id', $role->permissions()->select('permissions.id'))->get();
@@ -59,6 +66,10 @@ class SyncSuperRolePermissions extends Command
         $attached = $role->permissions()->count() - $held;
 
         $this->info("Role {$name}: {$created} izin dibuat, {$attached} izin ditambahkan.");
+
+        foreach ($conflicts as $permission => $existingName) {
+            $this->warn("Izin '{$permission}' tidak dibuat: baris '{$existingName}' sudah ada dan database ini tidak membedakan huruf besar-kecil. Ubah nama baris itu, atau hapus dengan permissions:prune-stale --force lalu jalankan ulang perintah ini.");
+        }
 
         return self::SUCCESS;
     }

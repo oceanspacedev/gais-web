@@ -136,12 +136,16 @@ class UserRelationTabsTest extends TestCase
     {
         $this->actingAs($this->viewer(['ViewAny:User', 'View:User']));
 
-        foreach ([AssetTransfersRelationManager::class, ItemRequestsRelationManager::class, ItemRequestApprovalsRelationManager::class, HeldAssetsRelationManager::class] as $tab) {
+        foreach ([AssetTransfersRelationManager::class, HeldAssetsRelationManager::class] as $tab) {
             $this->assertFalse($tab::canViewForRecord($this->owner, EditUser::class), $tab);
         }
 
-        // Lapor Gangguan adalah akses dasar semua karyawan; isinya tetap sebatas yang boleh dilihat.
-        $this->assertTrue(ProblemReportsRelationManager::canViewForRecord($this->owner, EditUser::class));
+        // Lapor Gangguan dan daftar Pengajuan Barang adalah akses dasar semua karyawan (BaselineAccess);
+        // isinya tetap sebatas yang boleh dilihat, jadi viewer dari badan usaha lain tidak melihat apa pun.
+        foreach ([ProblemReportsRelationManager::class, ItemRequestsRelationManager::class, ItemRequestApprovalsRelationManager::class] as $tab) {
+            $this->assertTrue($tab::canViewForRecord($this->owner, EditUser::class), $tab);
+            $this->assertSame('0', $tab::getBadge($this->owner, EditUser::class), $tab);
+        }
     }
 
     /**

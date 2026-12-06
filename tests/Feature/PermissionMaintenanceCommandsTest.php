@@ -31,7 +31,9 @@ class PermissionMaintenanceCommandsTest extends TestCase
 
     private const STALE = '__Stale:Thing__';
 
-    // Katalog peka huruf besar-kecil: ini bukan View:Horizon.
+    // Katalog peka huruf besar-kecil: ini bukan View:Horizon. Barisnya hanya bisa
+    // berdampingan dengan View:Horizon bila kolom nama peka huruf besar-kecil
+    // (SQLite); collation MySQL bawaan menolaknya lewat index unik.
     private const STALE_CASE = 'view:horizon';
 
     protected function setUp(): void
@@ -79,9 +81,9 @@ class PermissionMaintenanceCommandsTest extends TestCase
         $this->artisan('permissions:prune-stale')
             ->expectsTable(['Permission', 'Role', 'User langsung'], [
                 [self::STALE, 2, 1],
-                [self::STALE_CASE, 0, 0],
+                ...array_map(fn (string $name): array => [$name, 0, 0], $this->caseVariants()),
             ])
-            ->expectsOutput('2 permission usang ditemukan. Jalankan dengan --force untuk menghapusnya.')
+            ->expectsOutput(count($this->staleNames()).' permission usang ditemukan. Jalankan dengan --force untuk menghapusnya.')
             ->assertExitCode(0);
 
         $this->assertSame($counts, $this->permissionTableCounts());
@@ -93,14 +95,14 @@ class PermissionMaintenanceCommandsTest extends TestCase
     {
         [$role, $user] = $this->seedStaleRows();
         $super = Role::findByName(User::superAdminRoleName(), 'web');
-        $staleIds = Permission::query()->where('guard_name', 'web')->whereIn('name', [self::STALE, self::STALE_CASE])->pluck('id')->all();
+        $staleIds = Permission::query()->where('guard_name', 'web')->whereIn('name', $this->staleNames())->pluck('id')->all();
         $otherGuard = Permission::query()->where('guard_name', 'api')->pluck('name')->sort()->values()->all();
 
-        $this->assertCount(2, $staleIds);
+        $this->assertCount(count($this->staleNames()), $staleIds);
         $this->assertSame(['View:Horizon', self::STALE], $otherGuard);
 
         $this->artisan('permissions:prune-stale', ['--force' => true])
-            ->expectsOutput('2 permission usang dihapus.')
+            ->expectsOutput(count($this->staleNames()).' permission usang dihapus.')
             ->assertExitCode(0);
 
         $this->assertSame(
@@ -140,6 +142,49 @@ class PermissionMaintenanceCommandsTest extends TestCase
         }
 
         $this->assertSame($counts, $this->permissionTableCounts());
+    }
+
+    public function test_sync_reports_a_catalog_name_that_only_exists_in_another_letter_case(): void
+    {
+        $super = Role::findByName(User::superAdminRoleName(), 'web');
+        $caseSensitive = $this->namesAreCaseSensitive();
+
+        // Sisa lama: baris View:Horizon tersimpan dengan huruf kecil.
+        DB::table('permissions')->where('guard_name', 'web')->where('name', 'View:Horizon')->update(['name' => self::STALE_CASE]);
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $counts = $this->permissionTableCounts();
+        $sync = $this->artisan('permissions:sync-super-role');
+
+        if ($caseSensitive) {
+            // Database menyimpan keduanya: nama katalog dibuat di samping sisa lama.
+            $sync->expectsOutputToContain('1 izin dibuat, 1 izin ditambahkan')
+                ->doesntExpectOutputToContain('huruf besar-kecil')
+                ->assertExitCode(0);
+            $sync->run();
+
+            $this->assertTrue($super->fresh()->hasPermissionTo('View:Horizon'));
+        } else {
+            // Index unik menyamakan keduanya: tidak ada baris baru, dan perintah menyebut bentroknya alih-alih gagal.
+            $sync->expectsOutputToContain("Izin 'View:Horizon' tidak dibuat")
+                ->expectsOutputToContain("'".self::STALE_CASE."'")
+                ->expectsOutputToContain('0 izin dibuat, 0 izin ditambahkan')
+                ->assertExitCode(0);
+            $sync->run();
+
+            $this->assertSame($counts, $this->permissionTableCounts());
+            $this->assertSame(0, DB::table('permissions')->where('guard_name', 'web')->whereRaw('binary name = ?', ['View:Horizon'])->count());
+        }
+
+        // Baris huruf kecil tetap terhitung usang, jadi prune --force membukakan jalan bagi sync berikutnya.
+        $this->assertContains(self::STALE_CASE, PermissionCatalog::stale()->pluck('name')->all());
+
+        $this->artisan('permissions:prune-stale', ['--force' => true])->assertExitCode(0);
+        $this->artisan('permissions:sync-super-role')
+            ->doesntExpectOutputToContain('huruf besar-kecil')
+            ->assertExitCode(0);
+
+        $this->assertSame($this->sorted($this->catalog()), $this->permissionNames($super));
     }
 
     public function test_audit_prints_every_block_and_writes_nothing(): void
@@ -184,7 +229,7 @@ class PermissionMaintenanceCommandsTest extends TestCase
             ->expectsOutputToContain('Role selain super admin yang memegang izin *:Role')
             ->expectsOutputToContain('Pemegang izin observability dan impersonate')
             ->expectsOutputToContain('Permission usang')
-            ->expectsOutputToContain('3 permission usang (guard web)')
+            ->expectsOutputToContain((count($this->staleNames()) + 1).' permission usang (guard web)')
             ->expectsOutputToContain('Role pemegang View:Pulse (seharusnya tidak ada)')
             ->expectsOutputToContain('Baris permission View:Pulse: masih ada')
             ->expectsOutputToContain('Tabel pulse_*')
@@ -256,7 +301,11 @@ class PermissionMaintenanceCommandsTest extends TestCase
     private function seedStaleRows(): array
     {
         $stale = Permission::create(['name' => self::STALE, 'guard_name' => 'web']);
-        Permission::create(['name' => self::STALE_CASE, 'guard_name' => 'web']);
+
+        foreach ($this->caseVariants() as $name) {
+            Permission::create(['name' => $name, 'guard_name' => 'web']);
+        }
+
         Permission::create(['name' => self::STALE, 'guard_name' => 'api']);
         Permission::create(['name' => 'View:Horizon', 'guard_name' => 'api']);
 
@@ -270,6 +319,33 @@ class PermissionMaintenanceCommandsTest extends TestCase
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         return [$role, $user];
+    }
+
+    /**
+     * Apakah kolom nama izin membedakan huruf besar-kecil. View:Horizon sudah
+     * dibuat setUp(); di collation yang tidak peka, pencarian huruf kecil ikut menemukannya.
+     */
+    private function namesAreCaseSensitive(): bool
+    {
+        return ! DB::table('permissions')->where('guard_name', 'web')->where('name', strtoupper(self::STALE_CASE))->exists();
+    }
+
+    /**
+     * Varian huruf yang bisa disimpan database ini di samping nama katalognya.
+     *
+     * @return list<string>
+     */
+    private function caseVariants(): array
+    {
+        return $this->namesAreCaseSensitive() ? [self::STALE_CASE] : [];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function staleNames(): array
+    {
+        return [self::STALE, ...$this->caseVariants()];
     }
 
     /**

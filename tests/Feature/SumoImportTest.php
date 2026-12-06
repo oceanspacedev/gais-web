@@ -94,7 +94,8 @@ class SumoImportTest extends TestCase
         $this->assertSame($hcm->id, $request->approvals->firstWhere('approval_type', 'EXECUTOR')->approved_by_user_id);
         $this->assertSame(3, $request->client_status->value);
         $this->assertTrue($request->po_status);
-        $this->assertSame($admin->id, $request->logs->first()->user_id);
+        // Dua log bertanggal sama: urutan latest() di antara keduanya tergantung engine, jadi diurutkan per id.
+        $this->assertSame($admin->id, $request->logs->sortBy('id')->first()->user_id);
         $this->assertSame(1, $report->count('item_request_details.orphan_skipped'));
 
         $this->assertNull(ItemRequest::findOrFail(self::B + 11)->user_id, 'Pengajuan dengan pemohon hilang tetap diimpor tanpa user.');
