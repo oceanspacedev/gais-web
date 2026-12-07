@@ -92,11 +92,14 @@ final class ObservabilityAccess
 
     /**
      * Logs and job payloads hold every business entity's data, so the Shield
-     * permission only counts for users who already reach all entities.
+     * permission only counts for users who already reach all entities. A
+     * deactivated account is refused even on a session opened earlier; the
+     * routes also refuse it before any gate (DenyDisabledAccounts).
      */
     private static function granted(?Authenticatable $user, string $permission): bool
     {
         return $user instanceof User
+            && ! $user->isLoginDisabled()
             && $user->hasUnrestrictedBusinessEntityAccess()
             && $user->checkPermissionTo($permission);
     }

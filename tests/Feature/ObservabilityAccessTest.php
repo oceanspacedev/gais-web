@@ -7,6 +7,7 @@ use App\Support\ObservabilityAccess;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Gate;
+use Laravel\Horizon\Horizon;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -184,6 +185,50 @@ class ObservabilityAccessTest extends TestCase
         $this->actingAs($logsOnly)->get('/horizon')->assertForbidden();
         $this->actingAs($restricted)->get('/horizon')->assertForbidden();
         $this->actingAs($withoutPermission)->get('/horizon')->assertForbidden();
+    }
+
+    public function test_account_deactivated_after_login_loses_horizon_ui_and_api(): void
+    {
+        $superAdmin = $this->userWithRole(
+            config('filament-shield.super_admin.name'),
+            array_keys(ObservabilityAccess::shieldPermissions()),
+        );
+        $holder = $this->userWithRole('__observability_horizon__', [ObservabilityAccess::VIEW_HORIZON]);
+
+        foreach ([$superAdmin, $holder] as $user) {
+            $this->actingAs($user)->get('/horizon')->assertOk();
+            $this->actingAs($user)->getJson('/horizon/api/stats')->assertOk();
+
+            // Deactivated by someone else while this session stays open.
+            User::query()->whereKey($user->getKey())->update(['login_disabled_at' => now()]);
+
+            $this->actingAs($user->fresh())->get('/horizon')->assertForbidden();
+            $this->actingAs($user->fresh())->getJson('/horizon/api/stats')->assertForbidden();
+
+            foreach (['viewHorizon', 'viewLogViewer', 'downloadLogFile', 'deleteLogFile'] as $ability) {
+                $this->assertFalse(Gate::forUser($user->fresh())->allows($ability), $ability);
+            }
+        }
+    }
+
+    public function test_deactivated_account_is_refused_before_any_gate_runs(): void
+    {
+        // Stands in for an authorization that would let everyone through.
+        $authUsing = Horizon::$authUsing;
+        Horizon::auth(fn (): bool => true);
+
+        try {
+            $user = $this->userWithRole('__observability_none__');
+
+            $this->actingAs($user)->get('/horizon')->assertOk();
+
+            User::query()->whereKey($user->getKey())->update(['login_disabled_at' => now()]);
+
+            $this->actingAs($user->fresh())->get('/horizon')->assertForbidden();
+            $this->actingAs($user->fresh())->getJson('/horizon/api/stats')->assertForbidden();
+        } finally {
+            Horizon::$authUsing = $authUsing;
+        }
     }
 
     public function test_admin_sidebar_footer_links_follow_each_permission(): void

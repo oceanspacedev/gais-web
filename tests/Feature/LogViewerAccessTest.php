@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Support\ObservabilityAccess;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Gate;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -80,6 +81,41 @@ class LogViewerAccessTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_account_deactivated_after_login_loses_log_viewer_ui_and_api(): void
+    {
+        $superAdmin = $this->userWithRole(
+            config('filament-shield.super_admin.name'),
+            array_keys(ObservabilityAccess::shieldPermissions()),
+        );
+        $holder = $this->userWithRole('__log_viewer_view__', [ObservabilityAccess::VIEW_LOG_VIEWER]);
+
+        foreach ([$superAdmin, $holder] as $user) {
+            $this->asSessionOf($user)->get(self::HOST.'/log-viewer')->assertOk();
+            $this->asSessionOf($user)->get(self::HOST.'/log-viewer/api/folders')->assertOk();
+
+            // Deactivated by someone else while this session stays open.
+            User::query()->whereKey($user->getKey())->update(['login_disabled_at' => now()]);
+
+            $this->asSessionOf($user)->get(self::HOST.'/log-viewer')->assertForbidden();
+            $this->asSessionOf($user)->get(self::HOST.'/log-viewer/api/folders')->assertForbidden();
+        }
+    }
+
+    public function test_deactivated_account_is_refused_before_any_gate_runs(): void
+    {
+        // Stands in for a super role hook that would grant every ability.
+        Gate::before(fn (): bool => true);
+
+        $user = $this->userWithRole('__log_viewer_none__', []);
+
+        $this->asSessionOf($user)->get(self::HOST.'/log-viewer/api/folders')->assertOk();
+
+        User::query()->whereKey($user->getKey())->update(['login_disabled_at' => now()]);
+
+        $this->asSessionOf($user)->get(self::HOST.'/log-viewer')->assertForbidden();
+        $this->asSessionOf($user)->get(self::HOST.'/log-viewer/api/folders')->assertForbidden();
+    }
+
     public function test_guest_cannot_call_log_viewer_api(): void
     {
         $this->withHeader('Referer', self::HOST.'/log-viewer')
@@ -89,6 +125,9 @@ class LogViewerAccessTest extends TestCase
 
     private function asSessionOf(User $user): static
     {
+        // The guard keeps the user of the previous request; each call here is a new request of this session.
+        $this->app['auth']->forgetGuards();
+
         return $this->withSession([auth('web')->getName() => $user->getAuthIdentifier()])
             ->withHeader('Referer', self::HOST.'/log-viewer');
     }

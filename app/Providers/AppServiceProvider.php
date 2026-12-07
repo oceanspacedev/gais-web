@@ -252,7 +252,7 @@ class AppServiceProvider extends ServiceProvider
 
     /**
      * Aplikasi mencari role ini lewat namanya (User::systemRoleNames()), jadi
-     * tidak boleh diganti nama atau dihapus dari halaman Roles. Dijaga di event
+     * tidak boleh diganti nama, dipindah guard, atau dihapus dari halaman Roles. Dijaga di event
      * model supaya berlaku juga di luar halaman itu.
      */
     protected function protectSystemRoles(): void
@@ -262,9 +262,20 @@ class AppServiceProvider extends ServiceProvider
         Role::deleting(fn (Role $role): bool => ! $isSystemRole($role->name));
 
         Role::updating(function (Role $role) use ($isSystemRole): void {
-            if ($role->isDirty('name') && $isSystemRole($role->getOriginal('name'))) {
+            if (! $isSystemRole($role->getOriginal('name'))) {
+                return;
+            }
+
+            if ($role->isDirty('name')) {
                 throw ValidationException::withMessages([
                     'data.name' => 'Nama role sistem tidak boleh diubah karena dipakai langsung oleh aplikasi.',
+                ]);
+            }
+
+            // Pemberian role dan sinkronisasi mencari role ini di guard web.
+            if ($role->isDirty('guard_name')) {
+                throw ValidationException::withMessages([
+                    'data.guard_name' => 'Guard role sistem tidak boleh diubah karena dipakai langsung oleh aplikasi.',
                 ]);
             }
         });

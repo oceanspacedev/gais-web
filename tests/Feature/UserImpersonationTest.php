@@ -295,6 +295,9 @@ class UserImpersonationTest extends TestCase
         $impersonator = $this->userWithRole('__impersonate_allowed__', ['ViewAny:User', 'Impersonate:User']);
         $target = $this->userWithRole('__impersonate_target__');
 
+        // The expected sentences are the Indonesian ones, whatever APP_LOCALE the checkout runs with.
+        app()->setLocale('id');
+
         $this->actingAs($impersonator);
 
         Livewire::test(ListUsers::class)

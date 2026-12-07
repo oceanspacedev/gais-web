@@ -258,6 +258,30 @@ class ShieldRolesTest extends TestCase
         $this->assertModelMissing($custom);
     }
 
+    public function test_system_roles_cannot_leave_the_web_guard(): void
+    {
+        foreach (User::systemRoleNames() as $name) {
+            $role = Role::findOrCreate($name, 'web');
+
+            try {
+                $role->update(['guard_name' => 'api']);
+                $this->fail("Role sistem {$name} bisa dipindah guard.");
+            } catch (ValidationException $exception) {
+                $this->assertSame(
+                    ['data.guard_name' => ['Guard role sistem tidak boleh diubah karena dipakai langsung oleh aplikasi.']],
+                    $exception->errors(),
+                );
+            }
+
+            $this->assertSame('web', $role->fresh()->guard_name);
+        }
+
+        $custom = Role::findOrCreate('__shield_custom_guard__', 'web');
+        $custom->update(['guard_name' => 'api']);
+
+        $this->assertSame('api', $custom->fresh()->guard_name);
+    }
+
     public function test_roles_page_explains_why_a_system_role_stays(): void
     {
         $this->actingAs($this->superAdmin());
