@@ -9,7 +9,7 @@ use App\Filament\Resources\AssetSaleResource;
 use App\Imports\AssetSaleImport;
 use App\Models\Asset;
 use App\Models\AssetSale;
-use EightyNine\ExcelImport\ExcelImportAction;
+use App\Support\ExcelImport\ExcelImportAction;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;

@@ -155,6 +155,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Teks aksi Impor Excel (App\Support\ExcelImport) tetap memakai namespace terjemahan paket asalnya.
+        $this->loadTranslationsFrom(lang_path('vendor/excel-import'), 'excel-import');
+
         $this->app->singleton(Mekaya::class, fn (): MekayaAssets => new MekayaAssets);
         // Spatie mendaftarkan registrarnya saat boot, jadi penggantinya juga di sini.
         $this->app->singleton(PermissionRegistrar::class, IndexedPermissionRegistrar::class);

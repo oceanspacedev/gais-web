@@ -9,7 +9,7 @@ use App\Filament\Concerns\MemoizesTableQuery;
 use App\Filament\Resources\InsuranceResource;
 use App\Imports\InsuranceImport;
 use App\Models\Insurance;
-use EightyNine\ExcelImport\ExcelImportAction;
+use App\Support\ExcelImport\ExcelImportAction;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 

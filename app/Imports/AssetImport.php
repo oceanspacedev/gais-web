@@ -39,7 +39,7 @@ class AssetImport extends DefaultValueBinder implements ToCollection, WithChunkR
         $this->preloadCaches();
     }
 
-    public function bindValue(Cell $cell, $value)
+    public function bindValue(Cell $cell, mixed $value): bool
     {
         // If the value is a large numeric string or contains E, bind it as a string to prevent scientific notation conversion
         if (is_numeric($value) && (strlen((string) $value) >= 12 || str_contains((string) $value, 'E'))) {
@@ -61,7 +61,7 @@ class AssetImport extends DefaultValueBinder implements ToCollection, WithChunkR
         $this->userCache = User::pluck('id', 'name')->toArray();
     }
 
-    public function collection(Collection $collection)
+    public function collection(Collection $collection): void
     {
         $assetsToInsert = [];
         $now = now();

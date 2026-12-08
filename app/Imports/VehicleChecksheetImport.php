@@ -12,7 +12,7 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class VehicleChecksheetImport implements ToCollection, WithChunkReading
 {
-    public function collection(Collection $collection)
+    public function collection(Collection $collection): void
     {
         $filteredCollection = $collection->filter(function ($row) {
             return $row[0] !== 'ID INPUT';

@@ -8,7 +8,7 @@ use App\Filament\Actions\ExcelActionGroup;
 use App\Filament\Resources\ProductResource;
 use App\Imports\ProductImport;
 use App\Models\Product;
-use EightyNine\ExcelImport\ExcelImportAction;
+use App\Support\ExcelImport\ExcelImportAction;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 
