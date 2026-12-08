@@ -8,9 +8,8 @@ return new class extends Migration
 {
     public function up()
     {
-        // filament-settings-hub 5 also ships this table (earlier timestamp) and
-        // skips creation when it already exists. Keep this published migration
-        // for databases that already ran it, and skip when the table is there.
+        // Tabel milik filament-settings-hub, yang sudah dilepas. Migrasi dipertahankan
+        // untuk database yang sudah menjalankannya; lewati bila tabelnya sudah ada.
         if (Schema::hasTable('settings')) {
             return;
         }

@@ -22,7 +22,6 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
-use TomatoPHP\FilamentSettingsHub\Traits\UseShield;
 
 /**
  * Halaman Roles (Shield): katalog izin sama dengan yang diperiksa kode, role
@@ -387,7 +386,7 @@ class ShieldRolesTest extends TestCase
         $keys = [];
 
         foreach ($entities as [$class, $permissions]) {
-            if (array_intersect([HasPageShield::class, HasWidgetShield::class, UseShield::class], array_keys(class_uses_recursive($class))) !== []) {
+            if (array_intersect([HasPageShield::class, HasWidgetShield::class], array_keys(class_uses_recursive($class))) !== []) {
                 $keys[] = array_key_first($permissions);
             }
         }

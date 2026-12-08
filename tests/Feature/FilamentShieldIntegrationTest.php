@@ -22,7 +22,6 @@ use Mockery;
 use ReflectionMethod;
 use RuntimeException;
 use Tests\TestCase;
-use TomatoPHP\FilamentSettingsHub\Pages\SettingsHub;
 
 class FilamentShieldIntegrationTest extends TestCase
 {
@@ -37,11 +36,9 @@ class FilamentShieldIntegrationTest extends TestCase
     {
         $rolePermissions = FilamentShield::getResourcePolicyActionsWithPermissions(RoleResource::class);
         $widget = FilamentShield::getWidgets()[CustomAssetWidget::class];
-        $settingsPage = FilamentShield::getPages()[SettingsHub::class];
 
         $this->assertSame('ViewAny:Role', $rolePermissions['viewAny']);
         $this->assertSame('View:CustomAssetWidget', array_key_first($widget['permissions']));
-        $this->assertSame('View:SettingsHub', array_key_first($settingsPage['permissions']));
     }
 
     public function test_v4_config_manages_each_resource_specific_permission(): void

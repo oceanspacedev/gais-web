@@ -64,7 +64,7 @@ Monolit Laravel 13 dengan panel Filament 5 (Livewire 4). Tidak ada SPA dan tidak
 | Storage S3 | league/flysystem-aws-s3-v3 | 3.x |
 | Test & format | PHPUnit, Laravel Pint | 11.5.56 / 1.29.3 |
 
-Plugin panel lain: filament-pwa, filament-settings-hub, filament-language-switch, filament-impersonate, overlook, resized-column.
+Plugin panel lain: filament-language-switch, filament-impersonate, overlook, resized-column.
 
 ### Layanan eksternal
 

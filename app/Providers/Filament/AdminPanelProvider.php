@@ -30,8 +30,6 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
-use TomatoPHP\FilamentPWA\FilamentPWAPlugin;
-use TomatoPHP\FilamentSettingsHub\FilamentSettingsHubPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -117,11 +115,6 @@ class AdminPanelProvider extends PanelProvider
             ->globalSearchDebounce('300ms')
             ->plugins([
                 ResizedColumnPlugin::make(),
-                FilamentPWAPlugin::make(),
-                FilamentSettingsHubPlugin::make()
-                    ->allowSiteSettings()
-                    ->allowSocialMenuSettings()
-                    ->allowShield(),
                 FilamentExceptionsPlugin::make(),
                 FilamentShieldPlugin::make()
                     ->gridColumns([

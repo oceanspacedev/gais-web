@@ -49,11 +49,6 @@ class EmailOtpLoginTest extends TestCase
         Mail::fake();
         $this->withoutVite();
 
-        $settingsMigration = require database_path('migrations/2022_12_14_083707_create_settings_table.php');
-        $settingsMigration->up();
-        require_once database_path('migrations/2024_11_16_101110_pwa_settings.php');
-        (new \PWASettings)->up();
-
         Schema::create('users', function (Blueprint $table): void {
             $table->id();
             $table->string('name');

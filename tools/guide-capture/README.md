@@ -69,7 +69,6 @@ Lalu tampilkan di panduan: tambahkan id bagian ke `videos` milik menunya di `app
 - Bagian `audit-kendaraan` dan `audit-csa` membuat file Excel contoh lewat `php artisan tinker` (ekspor format audit + baris temuan auditor), jadi tidak ada file .xlsx di repo. Stok contoh CSA (KERTAS THERMAL 80MM, qty 10 di GUDANG PUSAT) dan vendor `CV Sumber Teknik` untuk bagian `vendor-tugas` dibuat oleh seeder.
 - Widget dasbor dan tabel relasi dimuat malas (lazy): gulir sampai elemennya terlihat sebelum screenshot.
 - Bagian `aset-label-qr`, `log-pengajuan`, dan `scan-qr-pengajuan` butuh data dari `isi-aset` dan `pengajuan-*`, jadi letaknya di akhir daftar. `peran` dan `impor-sumo` hanya menunjukkan form tanpa menyimpan.
-- Menu **Pengaturan** (settings hub) tidak direkam: belum ada role yang punya izin `View:SettingsHub`, jadi halamannya 403.
 - Bilah atas punya kotak cari global: untuk mencari di tabel pakai `tableSearch(page)`, bukan `input[type=search]` pertama.
 - Field `live` (mis. Kategori aset) memuat ulang form: tunggu `networkidle` sebelum mengetik di field berikutnya, atau huruf pertama bisa hilang.
 - Video: MP4 H.264 (`-crf 30`), awal yang masih layar putih dipotong. `php artisan serve` tidak melayani Range, jadi halaman Panduan memuat video utuh sekali saat langkah diklik; di Apache/Nginx lompat langsung.
