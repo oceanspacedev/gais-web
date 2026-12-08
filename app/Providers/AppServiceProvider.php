@@ -366,11 +366,16 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Warna BadgeColor (amber, pink, rose, …) dipakai di badge entitas bisnis.
      * Harus didaftarkan ke Filament agar CSS variable warna ter-generate.
+     *
+     * 'gray' dilewati: Filament memakai nama itu untuk warna dasar panel (latar, garis,
+     * teks). Menimpanya dengan Color::Gray mengubah nuansa dark mode jadi kebiruan,
+     * berbeda dari aplikasi lain. Badge "gray" tetap tampil, memakai abu-abu bawaan panel.
      */
     protected function registerFilamentBadgeColors(): void
     {
         FilamentColor::register(
             collect(BadgeColor::cases())
+                ->reject(fn (BadgeColor $color) => $color === BadgeColor::Gray)
                 ->mapWithKeys(fn (BadgeColor $color) => [$color->value => $color->getColor()])
                 ->all()
         );
