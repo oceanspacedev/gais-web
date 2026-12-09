@@ -496,6 +496,8 @@ Queue default adalah `redis`. Jalankan Horizon agar notifikasi, export, dan Impo
 php artisan horizon
 ```
 
+Sebagai alternatif, `composer run dev` menjalankan server Laravel, Horizon, Pail (log di terminal), dan Vite bersama-sama. Perintah ini memanggil `php artisan dev`, yang di macOS dan Linux butuh Node.js 22.13+ (`@laravel/multiplex`).
+
 Horizon punya dua supervisor di `config/horizon.php`: `supervisor-1` untuk queue `notifications`, `default`, `exports`, dan `supervisor-long` (koneksi `redis-long`) untuk queue `long-running` yang dipakai Impor Data Sumo. Setelah deploy yang mengubah konfigurasi Horizon, jalankan `php artisan horizon:terminate` supaya supervisor baru ikut jalan.
 
 Scheduler tidak wajib untuk UI, tetapi harus dijalankan bila sedang mengembangkan pengingat atau konfirmasi otomatis:
@@ -616,7 +618,7 @@ php artisan test
 php artisan test --filter=NamaTest
 ```
 
-Bila muncul `Allowed memory size ... exhausted`, naikkan batas memori: `php -d memory_limit=1G artisan test`. `SumoImportTest` memakai fixture `tests/Support/SumoLegacyFixture.php` dan menjaga id fixture tidak bentrok dengan data sumo yang sudah diimpor ke database development.
+`phpunit.xml` menetapkan `memory_limit` 512M untuk proses tes, jadi opsi `-d memory_limit` di baris perintah tidak berpengaruh. Bila muncul `Allowed memory size ... exhausted`, naikkan nilainya di `phpunit.xml`. `SumoImportTest` memakai fixture `tests/Support/SumoLegacyFixture.php` dan menjaga id fixture tidak bentrok dengan data sumo yang sudah diimpor ke database development.
 
 Quality check yang didukung repositori:
 
