@@ -319,6 +319,8 @@ flowchart TB
 | `tools/guide-capture` | Perekam video panduan per menu (`public/videos/panduan`) dan screenshot per langkah (`public/images/guide`) |
 | `tests` | Unit, feature, dan fixture di `tests/Support` (termasuk `SumoLegacyFixture`) |
 | `docs/` | Dokumentasi teknis, panduan atribut kustom, S3 production, deploy rebranding, chain-of-truth rekonsiliasi |
+| `.github/workflows/pr-to-main.yml` | Penjaga pull request `staging` ke `main` |
+| [`AGENTS.md`](AGENTS.md), `CLAUDE.md`, `.claude/skills`, `.agents/skills`, `.mcp.json` | Panduan, skill, dan konfigurasi MCP untuk agen AI, dibuat Laravel Boost dari `boost.json`; perbarui dengan `php artisan boost:update` |
 
 ## Tech stack
 
@@ -550,7 +552,7 @@ Pakai `--no-dev` di server: paket dev (Debugbar, Boost, Pail, Pint, PHPUnit) han
 
 ## Workflow development
 
-Branch `staging` adalah branch integrasi dan `main` branch rilis produksi. Buat cabang pekerjaan dari `staging` dengan pola `feat/<scope>`, `fix/<scope>`, atau `docs/<scope>`, masukkan ke `staging` lewat pull request, uji di staging, lalu rilis dengan pull request `staging` → `main`. Pesan commit mengikuti Conventional Commits berbahasa Inggris (`feat: ...`, `fix: ...`, `test: ...`, `docs: ...`).
+Branch `staging` adalah branch integrasi dan `main` branch rilis produksi. Buat cabang pekerjaan dari `staging` dengan pola `feat/<scope>`, `fix/<scope>`, atau `docs/<scope>`, masukkan ke `staging` lewat pull request, uji di staging, lalu rilis dengan pull request `staging` → `main`. `main` diproteksi: tidak menerima push langsung, dan hanya menerima pull request **dari `staging`** (check GitHub Actions `PR dari staging` di [`.github/workflows/pr-to-main.yml`](.github/workflows/pr-to-main.yml) wajib hijau, berlaku juga untuk admin). Pesan commit mengikuti Conventional Commits berbahasa Inggris (`feat: ...`, `fix: ...`, `test: ...`, `docs: ...`).
 
 ### Memulai pekerjaan
 
