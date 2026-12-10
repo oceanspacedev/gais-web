@@ -142,7 +142,8 @@ export class Recorder {
   // Field terdalam dengan label persis (repeater membungkus field lain, jadi ambil yang terakhir).
   field(label) {
     const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const exact = new RegExp(`^\\s*${escaped}\\s*\\*?\\s*$`);
+    // Sesudah tanda wajib (*), Filament menaruh teks khusus pembaca layar di dalam label; teks itu ikut terbaca di sini.
+    const exact = new RegExp(`^\\s*${escaped}\\s*(\\*[\\s\\S]*)?$`);
     return this.page.locator('.fi-fo-field:visible').filter({ has: this.page.locator('.fi-fo-field-label', { hasText: exact }) }).last();
   }
   async fill(label, text) { await this.type(this.field(label).locator('input,textarea').first(), text); }

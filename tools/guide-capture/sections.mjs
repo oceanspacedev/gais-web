@@ -358,7 +358,7 @@ export default [
     },
   },
 
-  // ---- Lapor Gangguan: pelapor -> executor -> pelapor ----
+  // ---- Lapor Gangguan: pelapor -> GA -> pelapor ----
   {
     id: 'gangguan-lapor',
     title: 'Pelapor membuat laporan gangguan',
@@ -374,8 +374,8 @@ export default [
       await r.shot('daftar-laporan');
       await r.click(page.locator('.fi-header').getByRole('link', { name: 'Lapor Gangguan' }).first());
       await page.waitForURL(/create/);
-      await r.step('Pilih jenis gangguan, isi judul dan keterangannya');
-      await r.select('Jenis Gangguan', 'AC');
+      await r.step('Pilih lokasi/cakupan gangguan, isi judul dan keterangannya');
+      await r.select('Lokasi / Cakupan', 'HEAD OFFICE');
       await r.fill('Judul (opsional)', 'AC ruang rapat bocor');
       await r.fill('Keterangan Gangguan', 'AC di ruang rapat lantai 2 meneteskan air sejak pagi.');
       await r.step('Unggah foto kerusakan (wajib)');
@@ -392,15 +392,15 @@ export default [
   },
   {
     id: 'gangguan-proses',
-    title: 'Executor memproses laporan',
-    user: 'executor',
+    title: 'GA memproses laporan',
+    user: 'ga',
     async run(page, r) {
       const foto = await r.sampleImage('ac-beres.png', '<div style="background:#dcfce7;height:352px;padding:24px;box-sizing:border-box"><b>FOTO CONTOH</b><br>Selang pembuangan AC sudah diganti</div>');
       await r.step('Buka laporan yang masuk dari menu Laporan Gangguan');
       await openFirst(page, r, 'problem-reports', 'Laporan Gangguan');
       await r.shot('laporan-masuk');
-      await r.step('Klik Proses (Executor), pilih status Selesai');
-      await r.action('Proses (Executor)');
+      await r.step('Klik Proses (GA), pilih status Selesai');
+      await r.action('Proses (GA)');
       await r.radio('Selesai');
       await r.step('Unggah foto hasil dan tulis hasil pengerjaan');
       await r.upload('Foto Hasil', foto);
@@ -984,6 +984,11 @@ export default [
       await page.mouse.wheel(0, 400);
       await r.pause(1000);
       await r.shot('jenis-pengingat');
+      await r.step('Saklar Laporan gangguan baru: WhatsApp ke PIC lokasi dan pelapor saat laporan masuk');
+      const reportSwitch = page.locator('.fi-fo-field', { hasText: 'Laporan gangguan baru' }).last();
+      await reportSwitch.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+      await r.pause(1200);
+      await r.shot('laporan-gangguan', reportSwitch);
       await r.pause(800);
     },
   },
@@ -1328,12 +1333,16 @@ export default [
   },
 
   // ---- Lapor Gangguan ----
+  // Id video tetap 'jenis-gangguan' (nama menu sebelumnya), dipakai app/Support/UserGuide.php.
   master({
-    id: 'jenis-gangguan', title: 'Menambah jenis gangguan', menu: 'Jenis Gangguan', slug: 'problem-report-categories',
-    model: 'ProblemReportCategory', value: 'PLUMBING',
-    fillStep: 'Isi nama jenis gangguan',
-    fill: (r) => r.fill('Nama', 'PLUMBING'),
-    saveStep: 'Klik Buat; pelapor bisa memilihnya saat membuat laporan',
+    id: 'jenis-gangguan', title: 'Menambah lokasi / cakupan gangguan', menu: 'Lokasi / Cakupan', slug: 'problem-report-categories',
+    model: 'ProblemReportCategory', value: 'MESS KARYAWAN',
+    fillStep: 'Isi nama lokasi/cakupan dan pilih PIC GA-nya',
+    fill: async (r) => {
+      await r.fill('Nama lokasi / cakupan', 'MESS KARYAWAN');
+      await r.select('PIC (GA)', 'Gita General Affair');
+    },
+    saveStep: 'Klik Buat; pelapor bisa memilihnya dan PIC dikabari tiap ada laporan baru',
   }),
 
   // ---- Asuransi & Sewa: data master polis ----
@@ -1555,7 +1564,7 @@ function reseed() {
 function forget(model, column, value) {
   const v = value.replace(/'/g, "\\'");
   tinker(`App\\Models\\${model}` + String.raw`::withoutGlobalScopes()->where('${column}', '${v}')->get()->each(function ($m) {`
-    + String.raw` foreach (['approvers', 'itemRequestScopes', 'problemReportScopes', 'shiftRooms'] as $rel) { if (method_exists($m, $rel)) { $m->{$rel}()->delete(); } }`
+    + String.raw` foreach (['approvers', 'itemRequestScopes', 'shiftRooms'] as $rel) { if (method_exists($m, $rel)) { $m->{$rel}()->delete(); } }`
     + String.raw` method_exists($m, 'forceDelete') ? $m->forceDelete() : $m->delete(); });`);
 }
 
