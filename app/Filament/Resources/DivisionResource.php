@@ -7,7 +7,6 @@ use App\Filament\Resources\DivisionResource\Pages;
 use App\Models\Area;
 use App\Models\Division;
 use App\Models\ItemRequestType;
-use App\Models\ProblemReportCategory;
 use App\Models\User;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
@@ -127,30 +126,6 @@ class DivisionResource extends Resource
                             ->defaultItems(0)
                             ->addActionLabel('Tambah cakupan'),
                     ]),
-
-                Section::make('Cakupan Laporan Gangguan')
-                    ->description('Jenis gangguan yang dilihat pemegang izin "Lihat Data Semua User" di divisi ini. Tanpa baris, mereka melihat semua jenis. Centang "Kecualikan" untuk melihat semua jenis kecuali yang dipilih; laporan tanpa jenis ikut tersembunyi bagi divisi yang dibatasi.')
-                    ->collapsible()
-                    ->schema([
-                        Forms\Components\Repeater::make('problemReportScopes')
-                            ->hiddenLabel()
-                            ->relationship('problemReportScopes')
-                            ->schema([
-                                Forms\Components\Select::make('problem_report_category_id')
-                                    ->label('Jenis gangguan')
-                                    ->options(fn (): array => ProblemReportCategory::query()->orderBy('name')->pluck('name', 'id')->all())
-                                    ->required()
-                                    ->distinct()
-                                    ->searchable(),
-                                Forms\Components\Toggle::make('excluded')
-                                    ->label('Kecualikan')
-                                    ->helperText('Semua jenis kecuali yang ini.')
-                                    ->inline(false),
-                            ])
-                            ->columns(2)
-                            ->defaultItems(0)
-                            ->addActionLabel('Tambah cakupan'),
-                    ]),
             ]);
     }
 
@@ -188,11 +163,6 @@ class DivisionResource extends Resource
                 Tables\Columns\TextColumn::make('item_request_scopes_count')
                     ->label('Cakupan Pengajuan')
                     ->counts('itemRequestScopes')
-                    ->badge()
-                    ->color('gray'),
-                Tables\Columns\TextColumn::make('problem_report_scopes_count')
-                    ->label('Cakupan Gangguan')
-                    ->counts('problemReportScopes')
                     ->badge()
                     ->color('gray'),
                 Tables\Columns\TextColumn::make('created_at')

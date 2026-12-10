@@ -16,9 +16,9 @@ class ProblemReportCategoryChart extends ChartWidget
 {
     use GuardsWidgetWithPermission;
 
-    protected ?string $heading = 'Jenis Gangguan Terbanyak';
+    protected ?string $heading = 'Lokasi / Cakupan Terbanyak';
 
-    protected ?string $description = 'Porsi tiap jenis gangguan, 12 bulan terakhir.';
+    protected ?string $description = 'Porsi laporan tiap lokasi/cakupan, 12 bulan terakhir.';
 
     protected ?string $pollingInterval = null;
 
@@ -36,7 +36,7 @@ class ProblemReportCategoryChart extends ChartWidget
         $rows = ProblemReportResource::getEloquentQuery()
             ->leftJoin('problem_report_categories', 'problem_report_categories.id', '=', 'problem_reports.problem_report_category_id')
             ->where('problem_reports.reported_at', '>=', now()->subYear())
-            ->selectRaw("COALESCE(problem_report_categories.name, 'Tanpa jenis') AS category, COUNT(*) AS total")
+            ->selectRaw("COALESCE(problem_report_categories.name, 'Tanpa lokasi') AS category, COUNT(*) AS total")
             ->groupBy('category')
             ->orderByDesc('total')
             ->get();

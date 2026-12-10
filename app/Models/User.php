@@ -20,6 +20,7 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -435,6 +436,14 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function problemReports(): HasMany
     {
         return $this->hasMany(ProblemReport::class);
+    }
+
+    /**
+     * Lokasi/cakupan laporan gangguan yang PIC-nya user ini.
+     */
+    public function picProblemReportCategories(): BelongsToMany
+    {
+        return $this->belongsToMany(ProblemReportCategory::class, 'problem_report_category_user')->withTimestamps();
     }
 
     /**

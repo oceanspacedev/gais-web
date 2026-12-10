@@ -12,7 +12,7 @@ use Filament\Widgets\ChartWidget;
 
 /**
  * Dasbor > Lapor Gangguan (sumo: "Jumlah Laporan Gangguan"): laporan per pelapor
- * (10 terbanyak), bisa disaring per jenis gangguan, setahun terakhir.
+ * (10 terbanyak), bisa disaring per lokasi/cakupan, setahun terakhir.
  */
 class ProblemReportCountChart extends ChartWidget
 {
@@ -37,7 +37,7 @@ class ProblemReportCountChart extends ChartWidget
 
     protected function getFilters(): ?array
     {
-        return ['all' => 'Semua jenis'] + ProblemReportCategory::query()->orderBy('name')->pluck('name', 'id')->all();
+        return ['all' => 'Semua lokasi'] + ProblemReportCategory::filterOptions();
     }
 
     protected function getData(): array

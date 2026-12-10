@@ -237,8 +237,8 @@ Menu dikelompokkan dalam 10 grup, urutannya diatur di `AdminPanelProvider::navig
 
 ### Lapor Gangguan
 
-- **Resource:** `ProblemReportResource`, `ProblemReportCategoryResource`
-- **Logika:** `ProblemReportWorkflow` (dibuka, dikerjakan, dikonfirmasi otomatis bila pelapor diam), `ProblemReport::visibility()` (rule di `app/Access/ProblemReports`, cakupan jenis per divisi di `problem_report_scopes`), command `problem-reports:auto-confirm`
+- **Resource:** `ProblemReportResource`, `ProblemReportCategoryResource` (menu Lokasi / Cakupan, dulu Jenis Gangguan, beserta PIC GA di `problem_report_category_user`; hanya yang `is_active` yang bisa dipilih pelapor, dan jenis gangguan sumo dinonaktifkan migrasi `2026_12_10_100004`)
+- **Logika:** `ProblemReportWorkflow` (dibuka, dikerjakan, dikonfirmasi otomatis bila pelapor diam), `ProblemReportNotifier` (laporan baru ke PIC lokasi/cakupan yang boleh melihatnya dan tanda terima ke pelapor, lewat lonceng panel dan job `SendProblemReportWhatsAppMessageJob`), `ProblemReport::visibility()` (pelapor, anggota divisi/toko pelapor, dan GA pemegang `ViewAll:ProblemReport`; dibatasi badan usaha), command `problem-reports:auto-confirm`
 - **Asal:** sumo-web
 
 ### Asuransi & Sewa
@@ -294,7 +294,7 @@ Setiap domain terhubung ke inti lewat `user_id` dan/atau `business_entity_id`.
 | --- | --- |
 | `BusinessEntity` | hasMany `User`, `Asset`, `AssetTransfer`; belongsToMany `User` via `business_entity_user`; dirujuk `AssetSale` sebagai penjual (`from_business_entity_id`) dan pembeli (`to_business_entity_id`) |
 | `User` | belongsTo `BusinessEntity`, `JobTitle`, `Division`, `User` (approver) |
-| `Area` / `Division` | `Area` hasMany `Division`; `Division` hasMany `User`, `DivisionApprover`, `ItemRequestScope`, `ProblemReportScope` |
+| `Area` / `Division` | `Area` hasMany `Division`; `Division` hasMany `User`, `DivisionApprover`, `ItemRequestScope` |
 | `Asset` | belongsTo `BusinessEntity`, `Category`, `Brand`, `AssetLocation`, `AssetCatalogItem`, `User` (`recipient_id`, `nbh_responsible_user_id`); hasMany `AssetAttribute`, `AssetService`, `AssetSale` (`sales`, urut `sold_at`), `AssetTransferDetail`, `VehicleChecksheet`; hasOne `AssetQr` |
 | `AssetQr` | hasMany `AssetQrScan` |
 | `Category` | hierarki lewat `parent_id`; hasMany `Asset` |
@@ -316,7 +316,8 @@ Setiap domain terhubung ke inti lewat `user_id` dan/atau `business_entity_id`.
 | `ItemRequest` | belongsTo `User`, `ItemRequestType`, `BusinessEntity`; hasMany `ItemRequestDetail` (→ `Product`), `ItemRequestApproval`, `ItemRequestLog` |
 | `ItemRequestType` | belongsTo `Division` (`pic_division_id`) |
 | `Product` | belongsTo `ProductCategory`, `UnitType` |
-| `ProblemReport` | belongsTo `User`, `ProblemReportCategory`, `BusinessEntity` |
+| `ProblemReport` | belongsTo `User`, `ProblemReportCategory` (lokasi / cakupan), `BusinessEntity` |
+| `ProblemReportCategory` | belongsToMany `User` sebagai PIC (`pics`, pivot `problem_report_category_user`) |
 | `Insurance` | belongsTo `InsuranceCategory`, `InsuranceScope`, `InsuranceProvider` (×2: `stock_provider_id`, `building_provider_id`), `User`, `BusinessEntity`; hasMany `InsuranceUpdate` |
 | `VehicleInsurance` | belongsTo `Asset`, `InsuranceProvider`, `InsuranceCategory`, `User`, `BusinessEntity`; hasMany `VehicleInsuranceUpdate` |
 | `Rent` | belongsTo `User`, `BusinessEntity`; hasMany `RentUpdate` |
@@ -385,7 +386,7 @@ Tidak ada role hard-coded seperti di sumo-web. `ItemRequest::visibility()` menen
 
 Cakupan dengan `approves_quantity` menjadikan tahap Manager wajib: hanya divisi itu yang menyetujui jumlah (`ItemRequestWorkflow::canApproveQuantity`), dan executor baru boleh memproses setelah tahap Accounting/Manager yang wajib lewat (`executorMayProcess`, `pendingStageBeforeExecutor`, `scopeAwaitingExecutor`). Importer mengisinya dari elemen ketiga `sumo-import.scopes`.
 
-`ProblemReport::visibility()` serupa: pelapor melihat miliknya; pemegang `ViewAll:ProblemReport` melihat semua, kecuali divisinya punya cakupan jenis di `problem_report_scopes` (`DivisionCategoryGrant`; kolom `excluded` = semua jenis kecuali yang disebut; sumo: HCM hanya UMUM, MIS-IT selain UMUM). Cakupan diatur di menu Divisi dan diisi importer dari `sumo-import.problem_report_scopes`.
+`ProblemReport::visibility()` lebih sederhana karena laporan gangguan ditangani GA: pelapor melihat miliknya dan milik divisi/tokonya; GA, yaitu pemegang `ViewAll:ProblemReport`, melihat semua laporan di badan usaha yang boleh ia akses (`PermissionGrant`), apa pun divisinya sendiri. Laporan tidak dibagi per divisi: tabel `problem_report_scopes` warisan sumo dihapus migrasi `2026_12_10_100005`, dan importer tidak lagi mengisinya. Penunjukan PIC tidak mengubah aturan lihat ini: PIC yang tidak boleh melihat sebuah laporan tidak dikabari.
 
 ### Catatan
 

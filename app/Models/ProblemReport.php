@@ -3,10 +3,10 @@
 namespace App\Models;
 
 use App\Access\HasVisibility;
-use App\Access\ProblemReports\DivisionCategoryGrant;
 use App\Access\Rules\BusinessEntityRule;
 use App\Access\Rules\DivisionMemberGrant;
 use App\Access\Rules\OwnerGrant;
+use App\Access\Rules\PermissionGrant;
 use App\Access\Visibility;
 use App\Enums\ProblemReportStatus;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
- * Laporan gangguan (sumo: problem_report). Executor mengubah status dan mengisi
+ * Laporan gangguan ke GA (sumo: problem_report). GA mengubah status dan mengisi
  * hasil; pelapor mengonfirmasi (client_status 1), atau otomatis 24 jam setelah ditutup.
  */
 class ProblemReport extends Model
@@ -78,19 +78,18 @@ class ProblemReport extends Model
 
     /**
      * Pelapor melihat laporannya sendiri dan laporan divisi/tokonya
-     * (problem_reports.division_id); pemegang "Lihat Data Semua User"
-     * melihat semua laporan, dibatasi cakupan jenis gangguan divisinya
-     * (problem_report_scopes) bila ada. Semuanya dibatasi badan usaha laporan
-     * (kosong = semua).
+     * (problem_reports.division_id); GA, yaitu pemegang "Lihat Data Semua
+     * User", melihat semua laporan apa pun divisinya sendiri. Semuanya dibatasi
+     * badan usaha laporan (kosong = semua).
      */
     public static function visibility(): Visibility
     {
         return Visibility::make()
             ->require(new BusinessEntityRule)
             ->grant(
+                new PermissionGrant('ViewAll:ProblemReport'),
                 new OwnerGrant,
                 new DivisionMemberGrant,
-                new DivisionCategoryGrant('ViewAll:ProblemReport'),
             );
     }
 
@@ -107,6 +106,9 @@ class ProblemReport extends Model
         return $this->belongsTo(Division::class)->withTrashed();
     }
 
+    /**
+     * Lokasi / cakupan gangguan yang dipilih pelapor (dulu jenis gangguan).
+     */
     public function category(): BelongsTo
     {
         return $this->belongsTo(ProblemReportCategory::class, 'problem_report_category_id')->withTrashed();

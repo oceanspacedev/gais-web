@@ -10,6 +10,7 @@ enum WaNotificationType: string implements HasLabel
     case Insurance = 'INSURANCE';
     case VehicleInsurance = 'VEHICLE_INSURANCE';
     case RequestCutoff = 'REQUEST_SETTING';
+    case ProblemReport = 'PROBLEM_REPORT';
     case Test = 'TEST';
 
     public function label(): string
@@ -19,6 +20,7 @@ enum WaNotificationType: string implements HasLabel
             self::Insurance => 'Asuransi Bangunan',
             self::VehicleInsurance => 'Asuransi Kendaraan',
             self::RequestCutoff => 'Cutoff Pengajuan',
+            self::ProblemReport => 'Laporan Gangguan',
             self::Test => 'Uji Kirim',
         };
     }

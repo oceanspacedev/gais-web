@@ -78,7 +78,7 @@ class ProblemReportPolicy
     }
 
     /**
-     * Tahap Executor: memproses, menyelesaikan, atau membatalkan.
+     * Tahap GA: memproses, menyelesaikan, atau membatalkan.
      */
     public function process(User $user): bool
     {

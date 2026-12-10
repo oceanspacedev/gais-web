@@ -380,10 +380,11 @@ class UserGuide
             ],
             [
                 'id' => 'laporan-gangguan', 'group' => 'gangguan', 'label' => 'Laporan Gangguan', 'icon' => 'heroicon-o-chat-bubble-left-ellipsis',
-                'keywords' => 'lapor gangguan kerusakan ac listrik pr executor foto konfirmasi ulasan',
+                'keywords' => 'lapor gangguan kerusakan ac listrik pr ga proses foto konfirmasi ulasan lokasi cakupan pic notifikasi whatsapp',
                 'rules' => [
                     'Karyawan tanpa divisi memilih divisinya dulu (sekali saja) sebelum bisa melapor.',
-                    'Jenis, keterangan, dan foto gangguan wajib diisi.',
+                    'Lokasi/cakupan, keterangan, dan foto gangguan wajib diisi. Tulis keterangan selengkap contohnya supaya GA tidak perlu bertanya ulang.',
+                    'Laporan baru dikabarkan ke <b>PIC GA</b> lokasi/cakupan itu dan ke pelapor, lewat lonceng aplikasi dan WhatsApp.',
                     'Satu pelapor hanya boleh punya satu laporan yang belum dikonfirmasi.',
                     'Status <b>Dibatalkan</b> langsung menutup laporan.',
                 ],
@@ -391,13 +392,14 @@ class UserGuide
                 'videos' => ['gangguan-lapor', 'gangguan-proses', 'gangguan-konfirmasi'],
             ],
             [
-                'id' => 'jenis-gangguan', 'group' => 'gangguan', 'label' => 'Jenis Gangguan', 'icon' => 'heroicon-o-tag',
-                'keywords' => 'jenis kategori gangguan ac listrik komputer cctv',
+                // Id dan nama video tetap memakai nama menu sebelumnya supaya video dan tautan lama tetap cocok.
+                'id' => 'jenis-gangguan', 'group' => 'gangguan', 'label' => 'Lokasi / Cakupan', 'icon' => 'heroicon-o-map-pin',
+                'keywords' => 'lokasi cakupan gangguan pic ga toko kantor gudang jenis kategori',
                 'rules' => [
-                    'Nama jenis tidak boleh sama dengan yang sudah ada.',
-                    'Cakupan jenis yang dilihat tiap divisi diatur di menu <b>Division</b>.',
+                    'Nama lokasi/cakupan tidak boleh sama dengan yang sudah ada.',
+                    '<b>PIC (GA)</b> dikabari setiap ada laporan baru di lokasi itu, sebatas badan usaha yang bisa ia akses. Tanpa PIC, laporan dialihkan ke PIC lokasi lain.',
                 ],
-                'tip' => 'Kolom <b>Laporan</b> menunjukkan jumlah laporan per jenis.',
+                'tip' => 'Matikan <b>Aktif</b> untuk lokasi yang tidak dipakai lagi: tidak muncul di form laporan, tetapi laporan lamanya tetap menampilkan namanya.',
                 'videos' => ['jenis-gangguan'],
             ],
             [
@@ -483,7 +485,7 @@ class UserGuide
                 'rules' => [
                     '<b>Alur Persetujuan</b> menentukan siapa yang menyetujui pengajuan anggota divisi, urut dari level 1.',
                     '<b>Organisasi di Talenta</b> dipakai impor Talenta untuk mengisi divisi karyawan.',
-                    'Cakupan Pengajuan dan Laporan Gangguan membatasi data yang dilihat divisi ini.',
+                    '<b>Cakupan Pengajuan Barang</b> menentukan pengajuan yang dilihat dan diproses divisi ini.',
                 ],
                 'tip' => 'Menu Division tidak muncul? Minta admin memberi izin Division di <b>Peran</b>.',
                 'videos' => ['divisi'],
@@ -528,10 +530,11 @@ class UserGuide
             ],
             [
                 'id' => 'notifikasi-wa', 'group' => 'pengaturan', 'label' => 'Notifikasi WA', 'icon' => 'heroicon-o-chat-bubble-left-right',
-                'keywords' => 'whatsapp wa pengingat reminder jam kirim nomor global cutoff h-',
+                'keywords' => 'whatsapp wa pengingat reminder jam kirim nomor global cutoff h- laporan gangguan pic',
                 'rules' => [
                     'Pengingat dikirim sekali sehari setelah jam kirim.',
                     '<b>Ganti Nomor</b> mengganti satu nomor di semua kontrak sekaligus.',
+                    'Saklar <b>Laporan gangguan baru</b> mengatur WhatsApp ke PIC dan pelapor; notifikasi lonceng tetap dikirim.',
                 ],
                 'tip' => 'Klik <b>Kirim Uji Coba</b> untuk mengetes koneksi WhatsApp.',
                 'videos' => ['wa-pengaturan'],
