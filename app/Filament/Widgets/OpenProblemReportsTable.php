@@ -32,7 +32,7 @@ class OpenProblemReportsTable extends TableWidget
             ->columns([
                 TextColumn::make('code')->label('Kode')->badge()->color('primary')->url(fn (ProblemReport $record): string => ProblemReportResource::getUrl('view', ['record' => $record])),
                 TextColumn::make('user.name')->label('Pelapor')->placeholder('-')->limit(20),
-                TextColumn::make('category.name')->label('Jenis')->placeholder('-')->limit(18),
+                TextColumn::make('category.name')->label('Lokasi / Cakupan')->placeholder('-')->limit(18),
                 TextColumn::make('reported_at')->label('Dilaporkan')->dateTime('d/m/Y')->description(fn (ProblemReport $record): string => $record->reported_at?->diffForHumans() ?? ''),
                 TextColumn::make('scheduled_at')->label('Jadwal')->date('d/m/Y')->placeholder('belum dijadwalkan'),
                 TextColumn::make('status')->label('Status')->badge(),

@@ -70,6 +70,12 @@ class SumoImportPanelTest extends TestCase
 
         parent::tearDown();
 
+        // Di luar MySQL (mis. file SQLite) tidak ada staging yang dibuat, dan konfigurasi tanpa host
+        // akan membuat PDO menyambung ke server MySQL lokal mana pun yang sedang berjalan.
+        if (($this->server['driver'] ?? null) !== 'mysql') {
+            return;
+        }
+
         // Koneksi sendiri: DDL di koneksi GAIS akan meng-commit transaksi tes.
         $pdo = new \PDO("mysql:host={$this->server['host']};port={$this->server['port']}", $this->server['username'], $this->server['password']);
         $pdo->exec('DROP DATABASE IF EXISTS `'.self::STAGING.'`');

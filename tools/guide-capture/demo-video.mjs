@@ -404,8 +404,8 @@ const PEMOHON = [
       await say('Anda hanya melihat laporan milik sendiri. Klik <b>Lapor Gangguan</b>', 2500);
       await r.click(page.locator('.fi-header').getByRole('link', { name: 'Lapor Gangguan' }).first());
       await waitPage(page, /create/);
-      await say('Pilih <b>Jenis Gangguan</b>');
-      await r.select('Jenis Gangguan', 'AC');
+      await say('Pilih <b>Lokasi / Cakupan</b> gangguan; PIC GA lokasi itu langsung dikabari');
+      await r.select('Lokasi / Cakupan', 'HEAD OFFICE');
       await say('Isi <b>Judul</b> (opsional) dan <b>Keterangan Gangguan</b> sejelas mungkin');
       await r.fill('Judul (opsional)', 'AC ruang rapat bocor');
       await r.fill('Keterangan Gangguan', 'AC di ruang rapat lantai 2 meneteskan air sejak pagi.');
@@ -421,15 +421,15 @@ const PEMOHON = [
     },
   },
   {
-    id: 'x-executor-gangguan',
-    user: 'executor',
+    id: 'x-ga-gangguan',
+    user: 'ga',
     offCamera: true,
     async run(page, r) {
       const foto = await r.sampleImage('ac-beres.png', '<div style="background:#dcfce7;height:352px;padding:24px;box-sizing:border-box"><b>FOTO CONTOH</b><br>Selang pembuangan AC sudah diganti</div>');
       await page.goto(`${BASE}/admin`);
       await openMenu(page, r, 'Laporan Gangguan', 'problem-reports');
       await openFirstRow(page, r, 'problem-reports');
-      await r.action('Proses (Executor)');
+      await r.action('Proses (GA)');
       await r.radio('Selesai');
       await r.upload('Foto Hasil', foto);
       await r.fill('Hasil Pengerjaan', 'Selang pembuangan diganti, AC normal kembali.');
@@ -500,7 +500,7 @@ const GA = [
       const foto = await r.sampleImage('ac-bocor.png', '<div style="background:#e0f2fe;height:352px;padding:24px;box-sizing:border-box"><b>FOTO CONTOH</b><br>AC ruang rapat lantai 2 meneteskan air</div>');
       await page.goto(`${BASE}/admin/problem-reports/create`);
       await page.waitForLoadState('networkidle');
-      await r.select('Jenis Gangguan', 'AC');
+      await r.select('Lokasi / Cakupan', 'HEAD OFFICE');
       await r.fill('Judul (opsional)', 'AC ruang rapat bocor');
       await r.fill('Keterangan Gangguan', 'AC di ruang rapat lantai 2 meneteskan air sejak pagi.');
       await r.upload('Foto Gangguan / Kerusakan', foto);
@@ -585,7 +585,7 @@ const GA = [
   },
   {
     id: '03-ga-gangguan',
-    user: 'executor',
+    user: 'ga',
     async run(page, r, say) {
       const foto = await r.sampleImage('ac-beres.png', '<div style="background:#dcfce7;height:352px;padding:24px;box-sizing:border-box"><b>FOTO CONTOH</b><br>Selang pembuangan AC sudah diganti</div>');
       await titleCard(page, 'Bagian 2 · Menangani Lapor Gangguan', 'Cek laporan → isi jadwal pengerjaan → perbaiki → tandai Selesai dengan foto hasil');
@@ -601,16 +601,16 @@ const GA = [
         await r.pause(1200);
       }
       await openFirstRow(page, r, 'problem-reports');
-      await say('Cek jenis gangguan, keterangan, dan foto kerusakan dari pelapor', 4000);
-      await say('Belum bisa langsung dikerjakan? Klik <b>Proses (Executor)</b>');
-      await r.action('Proses (Executor)');
+      await say('Cek lokasi/cakupan, keterangan, dan foto kerusakan dari pelapor', 4000);
+      await say('Belum bisa langsung dikerjakan? Klik <b>Proses (GA)</b>');
+      await r.action('Proses (GA)');
       await say('Biarkan status <b>Menunggu</b>, lalu isi <b>Jadwal Pengerjaan</b>');
       await r.date('Jadwal Pengerjaan', tomorrow);
       await r.pause(600);
       await r.submitModal();
       await say('Jadwal tersimpan dan terlihat oleh pelapor', 3500);
-      await say('Setelah diperbaiki, klik <b>Proses (Executor)</b> lagi');
-      await r.action('Proses (Executor)');
+      await say('Setelah diperbaiki, klik <b>Proses (GA)</b> lagi');
+      await r.action('Proses (GA)');
       await say('Pilih <b>Selesai</b>, lampirkan <b>Foto Hasil</b>, dan tulis <b>Hasil Pengerjaan</b>');
       await r.radio('Selesai');
       await r.upload('Foto Hasil', foto);
@@ -620,7 +620,7 @@ const GA = [
       await say('Laporan <b>Selesai</b> dan nama Anda tercatat sebagai petugas yang menutup', 3500);
       await smoothScroll(page, 500);
       await say('Pelapor bisa membandingkan foto <b>sebelum</b> dan <b>sesudah</b>, lalu mengonfirmasi', 4000);
-      await say('Kalau ternyata belum beres, ubah status kembali ke <b>Menunggu</b> lewat Proses (Executor)', 4000);
+      await say('Kalau ternyata belum beres, ubah status kembali ke <b>Menunggu</b> lewat Proses (GA)', 4000);
       await say('');
     },
   },

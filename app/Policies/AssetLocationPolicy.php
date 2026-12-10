@@ -90,20 +90,4 @@ class AssetLocationPolicy
     {
         return $user->can('RestoreAny:AssetLocation');
     }
-
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, AssetLocation $assetLocation): bool
-    {
-        return $user->can('Replicate:AssetLocation') && $this->editable($user, $assetLocation);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:AssetLocation');
-    }
 }

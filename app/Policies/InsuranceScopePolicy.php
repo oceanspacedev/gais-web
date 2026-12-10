@@ -60,14 +60,4 @@ class InsuranceScopePolicy
     {
         return $user->can('RestoreAny:InsuranceScope');
     }
-
-    public function replicate(User $user, InsuranceScope $insuranceScope): bool
-    {
-        return $user->can('Replicate:InsuranceScope') && $this->editable($user, $insuranceScope);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:InsuranceScope');
-    }
 }

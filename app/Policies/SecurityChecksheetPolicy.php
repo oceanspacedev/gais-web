@@ -96,35 +96,11 @@ class SecurityChecksheetPolicy
     }
 
     /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, SecurityChecksheet $securityChecksheet): bool
-    {
-        return $user->can('Replicate:SecurityChecksheet') && $this->editable($user, $securityChecksheet);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:SecurityChecksheet');
-    }
-
-    /**
      * Determine whether the user can export.
      */
     public function export(User $user): bool
     {
         return $user->can('Export:SecurityChecksheet');
-    }
-
-    /**
-     * Determine whether the user can import.
-     */
-    public function import(User $user): bool
-    {
-        return $user->can('Import:SecurityChecksheet');
     }
 
     /**

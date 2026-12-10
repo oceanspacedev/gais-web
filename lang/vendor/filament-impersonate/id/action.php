@@ -1,6 +1,9 @@
 <?php
 
 return [
-    'label' => 'Login Sebagai',
-    'failed' => 'Gagal login sebagai pengguna ini',
+    'label' => 'Masuk sebagai',
+    'failed' => 'Gagal masuk sebagai pengguna ini',
+    'modal_heading' => 'Masuk sebagai :name?',
+    'modal_description' => 'Semua tindakan selama sesi ini tercatat atas nama akun tersebut.',
+    'modal_submit' => 'Masuk',
 ];

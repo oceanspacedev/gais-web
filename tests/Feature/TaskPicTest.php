@@ -76,7 +76,8 @@ class TaskPicTest extends TestCase
     {
         $entity = BusinessEntity::firstOrCreate(['name' => 'PT Test Entity']);
         $admin = User::factory()->create(['business_entity_id' => $entity->id]);
-        $admin->assignRole('admin');
+        // Izin diberikan langsung: isi role `admin` berbeda di tiap database (migrasi tidak memberinya izin Task).
+        $admin->givePermissionTo(['ViewAny:Task', 'View:Task', 'Create:Task', 'Update:Task']);
         $this->actingAs($admin);
 
         return [$admin, $entity, Vendor::create(['name' => 'Vendor Uji PIC', 'last_price' => 0])];

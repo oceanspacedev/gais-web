@@ -78,7 +78,7 @@ return [
         'restore_any' => 'Pulihkan Semua',
         'export' => 'Ekspor',
         'import' => 'Impor',
-        'impersonate' => 'Login Sebagai',
+        'impersonate' => 'Masuk sebagai akun lain',
         'manage_stock' => 'Kelola BA Stok',
         'manage_condition' => 'Kelola Kondisi (Jual/Rusak/Hilang/Perbaikan)',
         'repair_validation' => 'Perbaiki Validasi Penerima',
@@ -99,10 +99,9 @@ return [
         'change_applicant' => 'Ubah Pemohon',
 
         // Custom permissions
-        'view_horizon' => 'Lihat Horizon',
+        'view_horizon' => 'Lihat Horizon (termasuk retry job)',
         'view_log_viewer' => 'Lihat Log Viewer',
-        'download_log_viewer' => 'Unduh File Log',
-        'delete_log_viewer' => 'Hapus File Log',
-        'view_pulse' => 'Lihat Pulse',
+        'download_log_viewer' => 'Unduh file log',
+        'delete_log_viewer' => 'Hapus file log',
     ],
 ];

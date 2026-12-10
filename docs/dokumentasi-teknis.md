@@ -55,16 +55,16 @@ Monolit Laravel 13 dengan panel Filament 5 (Livewire 4). Tidak ada SPA dan tidak
 
 | Kebutuhan | Paket | Versi |
 | --- | --- | --- |
-| Role & permission | Filament Shield, Spatie Permission | 4.3.1 / 7.4.2 |
+| Role & permission | Filament Shield, Spatie Permission | 4.3.1 / 8.5.2 |
 | Queue | Laravel Horizon + Redis | 5.52.0 |
-| Monitoring | Laravel Pulse, log-viewer, filament-exceptions | 1.11.0 / 3.x / 4.x |
+| Monitoring | log-viewer, filament-exceptions | 3.x / 4.x |
 | PDF | barryvdh/laravel-dompdf | 3.1.2 |
 | Excel | filament-excel, filament-excel-import, PhpSpreadsheet | 3.6.1 / 4.0.0 / 1.30.5 |
 | QR code | endroid/qr-code | 5.1.0 |
 | Storage S3 | league/flysystem-aws-s3-v3 | 3.x |
 | Test & format | PHPUnit, Laravel Pint | 11.5.56 / 1.29.3 |
 
-Plugin panel lain: filament-pwa, filament-settings-hub, filament-language-switch, filament-impersonate, overlook, resized-column.
+Plugin panel lain: filament-language-switch, filament-impersonate, overlook, resized-column.
 
 ### Layanan eksternal
 
@@ -146,7 +146,7 @@ Konfigurasi panel (plugin, tema, grup navigasi) ada di `app/Providers/Filament/A
 | `Enums` | Enum status. Trait `Concerns/Utilities` untuk label dan opsi |
 | `Services` | Workflow, rekonsiliasi, QR, notifikasi, WhatsApp, ekspor rekap pengajuan (`ItemRequestRecapExport`, `ItemRequestMasterQrExport`), `TalentaUserImportService`, `Sumo/` (`SumoImporter`, `SumoDumpLoader`, `SqlDumpReader`) |
 | `Support` | Helper kecil: normalizer, `StoredFile`, `LegacyUpload`, `RelationSearch` (pencarian relasi cepat), `IndexedPermissionRegistrar` (cek permission ter-indeks) |
-| `Policies` | 39 policy hasil `shield:generate` |
+| `Policies` | 43 policy hasil `shield:generate` |
 | `Imports` | Import Excel aset, produk, asuransi, sewa, checksheet kendaraan, serta baris pembaharuan/perpanjangan per kontrak (`InsuranceUpdateImport`, `RentUpdateImport`). User **tidak** lewat Excel: hanya JSON Talenta (`TalentaUserImportService`) |
 | `Exports` | Ekspor Maatwebsite berkolom template impor (sumo: export + template per modul), diunduh lewat `Filament/Actions/DownloadExcelAction`: `ProductExport`, `InsuranceExport`, `RentExport` (semua baris yang boleh dilihat), `InsuranceUpdateExport`, `RentUpdateExport` (baris pembaharuan satu kontrak), `UserExport` (kolom sumo, izin `Export:User`), `ProblemReportExport` (rentang tanggal pelaporan, kolom sumo). Exporter antrean Filament ada di `Filament/Exports` |
 | `Jobs`, `Mail` | Kirim notifikasi aset via WhatsApp dan email; `Jobs/Sumo` (`LoadSumoDump`, `RunSumoImport`) untuk Impor Data Sumo; `Jobs/Filament` menimpa job export/import Filament |
@@ -237,8 +237,8 @@ Menu dikelompokkan dalam 10 grup, urutannya diatur di `AdminPanelProvider::navig
 
 ### Lapor Gangguan
 
-- **Resource:** `ProblemReportResource`, `ProblemReportCategoryResource`
-- **Logika:** `ProblemReportWorkflow` (dibuka, dikerjakan, dikonfirmasi otomatis bila pelapor diam), `ProblemReport::visibility()` (rule di `app/Access/ProblemReports`, cakupan jenis per divisi di `problem_report_scopes`), command `problem-reports:auto-confirm`
+- **Resource:** `ProblemReportResource`, `ProblemReportCategoryResource` (menu Lokasi / Cakupan, dulu Jenis Gangguan, beserta PIC GA di `problem_report_category_user`; hanya yang `is_active` yang bisa dipilih pelapor, dan jenis gangguan sumo dinonaktifkan migrasi `2026_12_10_100004`)
+- **Logika:** `ProblemReportWorkflow` (dibuka, dikerjakan, dikonfirmasi otomatis bila pelapor diam), `ProblemReportNotifier` (laporan baru ke PIC lokasi/cakupan yang boleh melihatnya dan tanda terima ke pelapor, lewat lonceng panel dan job `SendProblemReportWhatsAppMessageJob`), `ProblemReport::visibility()` (pelapor, anggota divisi/toko pelapor, dan GA pemegang `ViewAll:ProblemReport`; dibatasi badan usaha), command `problem-reports:auto-confirm`
 - **Asal:** sumo-web
 
 ### Asuransi & Sewa
@@ -294,7 +294,7 @@ Setiap domain terhubung ke inti lewat `user_id` dan/atau `business_entity_id`.
 | --- | --- |
 | `BusinessEntity` | hasMany `User`, `Asset`, `AssetTransfer`; belongsToMany `User` via `business_entity_user`; dirujuk `AssetSale` sebagai penjual (`from_business_entity_id`) dan pembeli (`to_business_entity_id`) |
 | `User` | belongsTo `BusinessEntity`, `JobTitle`, `Division`, `User` (approver) |
-| `Area` / `Division` | `Area` hasMany `Division`; `Division` hasMany `User`, `DivisionApprover`, `ItemRequestScope`, `ProblemReportScope` |
+| `Area` / `Division` | `Area` hasMany `Division`; `Division` hasMany `User`, `DivisionApprover`, `ItemRequestScope` |
 | `Asset` | belongsTo `BusinessEntity`, `Category`, `Brand`, `AssetLocation`, `AssetCatalogItem`, `User` (`recipient_id`, `nbh_responsible_user_id`); hasMany `AssetAttribute`, `AssetService`, `AssetSale` (`sales`, urut `sold_at`), `AssetTransferDetail`, `VehicleChecksheet`; hasOne `AssetQr` |
 | `AssetQr` | hasMany `AssetQrScan` |
 | `Category` | hierarki lewat `parent_id`; hasMany `Asset` |
@@ -316,7 +316,8 @@ Setiap domain terhubung ke inti lewat `user_id` dan/atau `business_entity_id`.
 | `ItemRequest` | belongsTo `User`, `ItemRequestType`, `BusinessEntity`; hasMany `ItemRequestDetail` (→ `Product`), `ItemRequestApproval`, `ItemRequestLog` |
 | `ItemRequestType` | belongsTo `Division` (`pic_division_id`) |
 | `Product` | belongsTo `ProductCategory`, `UnitType` |
-| `ProblemReport` | belongsTo `User`, `ProblemReportCategory`, `BusinessEntity` |
+| `ProblemReport` | belongsTo `User`, `ProblemReportCategory` (lokasi / cakupan), `BusinessEntity` |
+| `ProblemReportCategory` | belongsToMany `User` sebagai PIC (`pics`, pivot `problem_report_category_user`) |
 | `Insurance` | belongsTo `InsuranceCategory`, `InsuranceScope`, `InsuranceProvider` (×2: `stock_provider_id`, `building_provider_id`), `User`, `BusinessEntity`; hasMany `InsuranceUpdate` |
 | `VehicleInsurance` | belongsTo `Asset`, `InsuranceProvider`, `InsuranceCategory`, `User`, `BusinessEntity`; hasMany `VehicleInsuranceUpdate` |
 | `Rent` | belongsTo `User`, `BusinessEntity`; hasMany `RentUpdate` |
@@ -324,7 +325,7 @@ Setiap domain terhubung ke inti lewat `user_id` dan/atau `business_entity_id`.
 ### Tabel bawaan dan soft delete
 
 - **Spatie:** `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`.
-- **Paket lain:** `activity_log`, `settings`, `pulse_*`, `filament_exceptions_table`, `jobs`, `failed_jobs`, `exports`, `personal_access_tokens`.
+- **Paket lain:** `activity_log`, `settings`, `filament_exceptions_table`, `jobs`, `failed_jobs`, `exports`, `personal_access_tokens`.
 - **Soft delete:** semua model fitur kecuali `users` dan `asset_qr_label_histories` (lihat bab Akses). Hapus dari panel hanya mengisi `deleted_at`; filter Sampah memulihkannya.
 
 ## Akses & permission
@@ -334,8 +335,8 @@ Akses ditentukan **permission** Shield, bukan nama role. Setelah itu dipersempit
 
 ### Tiga lapis akses
 
-1. **Masuk panel.** `User::canAccessPanel()` hanya mengizinkan user yang punya minimal satu role. Login lewat username/email, OTP WhatsApp (`PhoneLogin`), atau kode/magic link email (`EmailLogin`). Registrasi, reset password, dan profil default dimatikan.
-2. **Permission per aksi.** Policy di `app/Policies` hasil `shield:generate`, format `ViewAny:Asset`, `Create:ItemRequest`, dst. Permission custom dibuat lewat migration, misalnya `ManageStock:AssetTransfer`, `Export:Asset`, `ViewAll:ItemRequest`.
+1. **Masuk panel.** `User::canAccessPanel()` mengizinkan setiap user yang login-nya tidak dinonaktifkan; role tidak disyaratkan. Login lewat username/email, OTP WhatsApp (`PhoneLogin`), atau kode/magic link email (`EmailLogin`). Registrasi, reset password, dan profil default dimatikan.
+2. **Permission per aksi.** Policy di `app/Policies` hasil `shield:generate`, format `ViewAny:Asset`, `Create:ItemRequest`, dst. Permission custom dibuat lewat migration, misalnya `ManageStock:AssetTransfer`, `Export:Asset`, `ViewAll:ItemRequest`. Role `super_admin` tidak mem-bypass Gate; `php artisan permissions:sync-super-role` (dipanggil migrasi `2026_12_06_100002` dan langkah deploy) menjaganya tetap memegang semua izin. Membuat, mengubah, dan menghapus role hanya untuk super admin (`RolePolicy`), dan role sistem `super_admin`, `general_affair`, `office_boy` tidak bisa diganti nama atau dihapus (`AppServiceProvider::protectSystemRoles()`).
 3. **Badan usaha.** `HasBusinessEntityAccess` + `BusinessEntityRule` (aset: `AssetBusinessEntityRule`) di `visibility()` model: user dengan `access_all_business_entities` melihat semua; user lain melihat badan usaha asal + yang dicentang di `business_entity_user`.
 
 ### Daftar role
@@ -361,8 +362,8 @@ Semua model fitur memakainya. Rule khusus: `Assets\AssetBusinessEntityRule` (bad
 ### Soft delete sebagai standar
 
 - Semua model fitur memakai `SoftDeletes`; pengecualian eksplisit di `VisibilityArchitectureTest`: `User` (kolom unik identitas, sinkron Talenta/sumo) dan `AssetQrLabelHistory` (log hanya-baca).
-- Resource: `TrashedFilter` ("Sampah"), `RestoreAction` per baris, `RestoreBulkAction` dan `ForceDeleteBulkAction` (label Indonesia lewat `configureUsing` di `AppServiceProvider`); test arsitektur merender tiap halaman daftar untuk memastikannya. `getEloquentQuery()` tetap menyembunyikan record terhapus (badge, widget, ekspor), filter yang memunculkannya, dan `getRecordRouteBindingEloquentQuery()` memakai `withTrashed()` supaya halaman view record terhapus bisa dibuka. Record di Sampah hanya-baca: `ScopesVisibleRecords::canEdit()`/`canReplicate()` menolak, policy memakai `editable()` (visible dan tidak terhapus) untuk `update`/`delete`/`replicate`, dan satu aturan global di `AppServiceProvider` (`Action::configureUsing`) menyembunyikan setiap aksi ber-record pada record di Sampah kecuali Lihat, Pulihkan, dan Hapus permanen, sehingga aksi alur kerja (pengajuan, laporan, kondisi aset, gabung, servis, OB, vendor) otomatis menunggu pemulihan. `config/filament-shield.php` mencantumkan `restore`/`forceDelete` di `policies.methods` supaya izinnya tampil dan bertahan di form Role.
-- Policy: dua belas metode standar Shield (`viewAny`, `view`, `create`, `update`, `delete`, `deleteAny`, `replicate`, `reorder`, `restore`, `restoreAny`, `forceDelete`, `forceDeleteAny`), dan setiap metode per record memanggil `visible()` atau `editable()`. Izin `Restore:*`/`ForceDelete:*` dibuat migrasi `2026_10_31_000003`: role dan user dengan `Delete:*` (termasuk izin langsung dari impor sumo, yang `$crud`-nya kini ikut `restore`) mendapat `Restore:*`; `ForceDelete:*` hanya ke role super admin, karena super admin di proyek ini tidak mem-bypass Gate. Hapus permanen record anak memakai `ForceDelete:*` induknya.
+- Resource: `TrashedFilter` ("Sampah"), `RestoreAction` per baris, `RestoreBulkAction` dan `ForceDeleteBulkAction` (label Indonesia lewat `configureUsing` di `AppServiceProvider`); test arsitektur merender tiap halaman daftar untuk memastikannya. `getEloquentQuery()` tetap menyembunyikan record terhapus (badge, widget, ekspor), filter yang memunculkannya, dan `getRecordRouteBindingEloquentQuery()` memakai `withTrashed()` supaya halaman view record terhapus bisa dibuka. Record di Sampah hanya-baca: `ScopesVisibleRecords::canEdit()`/`canReplicate()` menolak, policy memakai `editable()` (visible dan tidak terhapus) untuk `update`/`delete`, dan satu aturan global di `AppServiceProvider` (`Action::configureUsing`) menyembunyikan setiap aksi ber-record pada record di Sampah kecuali Lihat, Pulihkan, dan Hapus permanen, sehingga aksi alur kerja (pengajuan, laporan, kondisi aset, gabung, servis, OB, vendor) otomatis menunggu pemulihan. `config/filament-shield.php` mencantumkan `restore`/`forceDelete` di `policies.methods` supaya izinnya tampil dan bertahan di form Role.
+- Policy: sepuluh metode standar Shield (`viewAny`, `view`, `create`, `update`, `delete`, `deleteAny`, `restore`, `restoreAny`, `forceDelete`, `forceDeleteAny`; `replicate`/`reorder` tidak dipakai dan izinnya tidak ditawarkan, kecuali urutan pertanyaan checklist security yang mengikuti izin ubah), dan setiap metode per record memanggil `visible()` atau `editable()`. Izin `Restore:*`/`ForceDelete:*` dibuat migrasi `2026_10_31_000003`: role dan user dengan `Delete:*` (termasuk izin langsung dari impor sumo, yang `$crud`-nya kini ikut `restore`) mendapat `Restore:*`; `ForceDelete:*` hanya ke role super admin, karena super admin di proyek ini tidak mem-bypass Gate. Hapus permanen record anak memakai `ForceDelete:*` induknya.
 - Aturan lihat tidak membedakan status terhapus (`Visibility::allows()` menilai record terhapus dengan aturan yang sama).
 - Relasi `belongsTo` ke model soft delete memakai `withTrashed()` (riwayat utuh) dan subquery scope yang lewat tabel itu juga (`Division::withTrashed()` di `DivisionScopeGrant`), supaya query dan policy sepakat; select dan filter relasi memakai `modifyQueryUsing` `withoutTrashed()` (tidak bisa memilih yang terhapus). Generator nomor unik (`AssetTransfer::generateLetterNumber`, `AssetService::generateServiceNumber`, `Task::generateTaskCode`, `VehicleChecksheetResource::generateReferenceNumber`, `GeneratesSequentialCode`) menghitung termasuk record terhapus, dan impor yang mencari nilai unik (nama badan usaha, kode gudang) memulihkan baris di Sampah alih-alih menggandakannya.
 - Record anak yang soft delete (`InsuranceUpdate`, `RentUpdate`, `ItemRequestDetail`) tidak punya resource: policy-nya memakai `visibleParent()` atau mendelegasikan ke policy induk, punya `restore`/`forceDelete`, dan relation manager yang bisa mengubahnya punya `TrashedFilter`, `RestoreAction`, `ForceDeleteAction`.
@@ -385,7 +386,7 @@ Tidak ada role hard-coded seperti di sumo-web. `ItemRequest::visibility()` menen
 
 Cakupan dengan `approves_quantity` menjadikan tahap Manager wajib: hanya divisi itu yang menyetujui jumlah (`ItemRequestWorkflow::canApproveQuantity`), dan executor baru boleh memproses setelah tahap Accounting/Manager yang wajib lewat (`executorMayProcess`, `pendingStageBeforeExecutor`, `scopeAwaitingExecutor`). Importer mengisinya dari elemen ketiga `sumo-import.scopes`.
 
-`ProblemReport::visibility()` serupa: pelapor melihat miliknya; pemegang `ViewAll:ProblemReport` melihat semua, kecuali divisinya punya cakupan jenis di `problem_report_scopes` (`DivisionCategoryGrant`; kolom `excluded` = semua jenis kecuali yang disebut; sumo: HCM hanya UMUM, MIS-IT selain UMUM). Cakupan diatur di menu Divisi dan diisi importer dari `sumo-import.problem_report_scopes`.
+`ProblemReport::visibility()` lebih sederhana karena laporan gangguan ditangani GA: pelapor melihat miliknya dan milik divisi/tokonya; GA, yaitu pemegang `ViewAll:ProblemReport`, melihat semua laporan di badan usaha yang boleh ia akses (`PermissionGrant`), apa pun divisinya sendiri. Laporan tidak dibagi per divisi: tabel `problem_report_scopes` warisan sumo dihapus migrasi `2026_12_10_100005`, dan importer tidak lagi mengisinya. Penunjukan PIC tidak mengubah aturan lihat ini: PIC yang tidak boleh melihat sebuah laporan tidak dikabari.
 
 ### Catatan
 

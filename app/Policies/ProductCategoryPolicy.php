@@ -60,14 +60,4 @@ class ProductCategoryPolicy
     {
         return $user->can('RestoreAny:ProductCategory');
     }
-
-    public function replicate(User $user, ProductCategory $productCategory): bool
-    {
-        return $user->can('Replicate:ProductCategory') && $this->editable($user, $productCategory);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:ProductCategory');
-    }
 }

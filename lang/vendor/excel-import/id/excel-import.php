@@ -1,6 +1,7 @@
 <?php
 
-// Terjemahan paket eightynine/filament-excel-import (tombol Impor Excel di
+// Terjemahan aksi Impor Excel di App\Support\ExcelImport, yang disalin dari
+// paket eightynine/filament-excel-import (tombol Impor Excel di
 // asuransi, sewa, barang, checksheet kendaraan, dan penjualan aset). Tanpa
 // file ini notifikasi hasil impor tampil sebagai kunci mentah
 // "excel-import::excel-import.import_success".

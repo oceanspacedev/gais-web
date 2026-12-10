@@ -7,6 +7,7 @@ use App\Enums\ProblemReportStatus;
 use App\Exceptions\ItemRequestException;
 use App\Filament\Resources\ProblemReportResource\Pages;
 use App\Models\ProblemReport;
+use App\Models\ProblemReportCategory;
 use App\Models\User;
 use App\Services\ProblemReportWorkflow;
 use App\Support\LegacyUpload;
@@ -46,8 +47,9 @@ use pxlrbt\FilamentExcel\Actions\Tables\ExportBulkAction;
 use pxlrbt\FilamentExcel\Exports\ExcelExport;
 
 /**
- * Laporan gangguan (sumo: LAPOR GANGGUAN). Pelapor membuat dengan foto,
- * executor memproses, pelapor mengonfirmasi hasilnya.
+ * Laporan gangguan ke GA (sumo: LAPOR GANGGUAN). Pelapor memilih lokasi/cakupan
+ * dan melampirkan foto, PIC GA lokasi itu dikabari, GA memproses, pelapor
+ * mengonfirmasi hasilnya.
  */
 class ProblemReportResource extends Resource
 {
@@ -98,17 +100,28 @@ class ProblemReportResource extends Resource
                             ->preload(false)
                             ->required()
                             ->visible($onBehalf),
+                        // Hanya lokasi aktif; selama GA belum mengisi satu pun, isian ini tidak ditanyakan.
                         Select::make('problem_report_category_id')
-                            ->label('Jenis Gangguan')
-                            ->relationship('category', 'name', modifyQueryUsing: fn (Builder $query): Builder => $query->withoutTrashed())
+                            ->label('Lokasi / Cakupan')
+                            ->helperText('Tempat atau cakupan gangguan; menentukan PIC GA yang dikabari begitu laporan dikirim.')
+                            ->relationship('category', 'name', modifyQueryUsing: fn (Builder $query): Builder => $query->withoutTrashed()->active())
+                            ->searchable()
                             ->preload()
-                            ->required(),
+                            ->required()
+                            ->visible(fn (): bool => ProblemReportCategory::hasActive()),
                         TextInput::make('title')
                             ->label('Judul (opsional)')
+                            ->placeholder('Contoh: Lampu kanopi depan mati')
                             ->maxLength(255),
                         Textarea::make('description')
                             ->label('Keterangan Gangguan')
-                            ->rows(4)
+                            ->placeholder('Contoh: Lampu kanopi depan mati 3 titik sejak Senin malam. Bohlam sudah dicoba diganti tetapi tetap mati, jadi area parkir gelap saat toko buka malam.')
+                            // GA yang mencatat untuk karyawan lain tidak disapa "nama Anda": pelapornya orang yang ia pilih.
+                            ->helperText(fn (): string => 'Tulis sekali dengan lengkap supaya GA tidak perlu bertanya ulang: apa yang rusak dan berapa banyak, titik tepatnya (ruangan, lantai, atau area), sejak kapan, dan dampaknya. '
+                                .(ProblemReportCategory::hasActive()
+                                    ? 'Lokasi dan '.($onBehalf ? 'nama pelapor' : 'nama Anda').' sudah tercatat, jadi tidak perlu ditulis lagi.'
+                                    : 'Sebutkan juga lokasinya; '.($onBehalf ? 'nama pelapor' : 'nama Anda').' sudah tercatat.'))
+                            ->rows(5)
                             ->required(),
                         FileUpload::make('photo_before')
                             ->label('Foto Gangguan / Kerusakan')
@@ -134,7 +147,7 @@ class ProblemReportResource extends Resource
                             Grid::make(['default' => 2, 'xl' => 3])->schema([
                                 TextEntry::make('user.name')->label('Pelapor')->weight(FontWeight::SemiBold)
                                     ->helperText(fn (ProblemReport $record): ?string => $record->division?->name),
-                                TextEntry::make('category.name')->label('Jenis Gangguan')->placeholder('-'),
+                                TextEntry::make('category.name')->label('Lokasi / Cakupan')->placeholder('-'),
                                 TextEntry::make('reported_at')->label('Dilaporkan')->dateTime('d M Y, H:i'),
                                 TextEntry::make('status')->label('Status')->badge(),
                                 TextEntry::make('client_status')->label('Konfirmasi Pelapor')
@@ -193,7 +206,7 @@ class ProblemReportResource extends Resource
             ->columns([
                 TextColumn::make('code')->label('Kode')->searchable()->sortable()->badge()->color('primary'),
                 TextColumn::make('user.name')->label('Pelapor')->searchable(query: RelationSearch::on('user', 'name'))->sortable()->description(fn (ProblemReport $record): ?string => $record->division?->name),
-                TextColumn::make('category.name')->label('Jenis')->sortable()->placeholder('-'),
+                TextColumn::make('category.name')->label('Lokasi / Cakupan')->sortable()->placeholder('-'),
                 TextColumn::make('description')->label('Keterangan')->limit(50)->wrap()->toggleable(),
                 TextColumn::make('reported_at')->label('Dilaporkan')->dateTime('d/m/Y H:i')->sortable(),
                 TextColumn::make('scheduled_at')->label('Jadwal')->date('d/m/Y')->placeholder('-')->toggleable(),
@@ -207,7 +220,7 @@ class ProblemReportResource extends Resource
             ->defaultSort('reported_at', 'desc')
             ->filters([
                 TrashedFilter::make(),
-                SelectFilter::make('problem_report_category_id')->label('Jenis')->relationship('category', 'name', modifyQueryUsing: fn (Builder $query): Builder => $query->withoutTrashed())->preload(),
+                SelectFilter::make('problem_report_category_id')->label('Lokasi / Cakupan')->options(fn (): array => ProblemReportCategory::filterOptions()),
                 SelectFilter::make('status')->label('Status')->options(ProblemReportStatus::class),
                 SelectFilter::make('client_status')->label('Konfirmasi')->options([0 => 'Menunggu', 1 => 'Selesai']),
                 Filter::make('reported_at')
@@ -252,7 +265,7 @@ class ProblemReportResource extends Resource
 
         $actions = [
             Action::make('process')
-                ->label('Proses (Executor)')
+                ->label('Proses (GA)')
                 ->icon('heroicon-o-wrench-screwdriver')
                 ->color('info')
                 ->modalHeading('Proses laporan gangguan')

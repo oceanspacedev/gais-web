@@ -2,7 +2,7 @@
 
 namespace App\Imports\Concerns;
 
-use EightyNine\ExcelImport\Exceptions\ImportStoppedException;
+use App\Support\ExcelImport\Exceptions\ImportStoppedException;
 use Illuminate\Support\Collection;
 
 /**

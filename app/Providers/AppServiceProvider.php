@@ -39,9 +39,9 @@ use App\Models\SecurityChecklistItem;
 use App\Models\SecurityChecksheet;
 use App\Models\Task;
 use App\Models\UnitType;
+use App\Models\User;
 use App\Models\VehicleInsurance;
 use App\Models\VehicleInsuranceUpdate;
-use App\Policies\ActivityPolicy;
 use App\Policies\AreaPolicy;
 use App\Policies\AssetSalePolicy;
 use App\Policies\AssetServicePolicy;
@@ -74,14 +74,17 @@ use App\Policies\UnitTypePolicy;
 use App\Policies\VehicleInsurancePolicy;
 use App\Policies\VehicleInsuranceUpdatePolicy;
 use App\Services\ItemRequestWorkflow;
+use App\Support\AuditedImpersonateManager;
 use App\Support\IndexedPermissionRegistrar;
 use App\Support\MekayaAssets;
 use App\Support\ObservabilityAccess;
 use App\Support\StoredFile;
 use Apriansyahrs\MekayaTheme\Mekaya;
 use BezhanSalleh\FilamentExceptions\Models\Exception;
+use BezhanSalleh\LanguageSwitch\Enums\TriggerStyle;
 use BezhanSalleh\LanguageSwitch\LanguageSwitch;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\ExportAction;
 use Filament\Actions\ExportBulkAction;
 use Filament\Actions\Exports\Jobs\CreateXlsxFile;
@@ -105,6 +108,7 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -113,12 +117,13 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
-use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use STS\FilamentImpersonate\Events\EnterImpersonation;
 use STS\FilamentImpersonate\Events\LeaveImpersonation;
+use STS\FilamentImpersonate\ImpersonateManager;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -128,6 +133,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->registerQueuedFilamentJobs();
+
+        // Logs the end of an impersonation that the package ends silently (logout, new login).
+        $this->app->scoped(ImpersonateManager::class, AuditedImpersonateManager::class);
     }
 
     /**
@@ -148,6 +156,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Teks aksi Impor Excel (App\Support\ExcelImport) tetap memakai namespace terjemahan paket asalnya.
+        $this->loadTranslationsFrom(lang_path('vendor/excel-import'), 'excel-import');
+
         $this->app->singleton(Mekaya::class, fn (): MekayaAssets => new MekayaAssets);
         // Spatie mendaftarkan registrarnya saat boot, jadi penggantinya juga di sini.
         $this->app->singleton(PermissionRegistrar::class, IndexedPermissionRegistrar::class);
@@ -158,8 +169,19 @@ class AppServiceProvider extends ServiceProvider
 
         Livewire::component('phone-login', PhoneLogin::class);
         Livewire::component('email-login', EmailLogin::class);
+
+        if (PHP_OS_FAMILY === 'Windows' && $this->app->runningInConsole()) {
+            ServeCommand::$passthroughVariables = array_values(array_unique([
+                ...ServeCommand::$passthroughVariables,
+                'TEMP',
+                'TMP',
+                'TMPDIR',
+            ]));
+        }
+
         ObservabilityAccess::register();
         $this->registerAuthorization();
+        $this->protectSystemRoles();
         $this->logImpersonation();
         $this->configureHttps();
         $this->configureLivewireUploads();
@@ -200,12 +222,17 @@ class AppServiceProvider extends ServiceProvider
             $switch
                 ->locales(['id', 'en'])
                 ->circular()
-                ->renderHook('panels::user-menu.before');
+                ->renderHook('panels::user-menu.before')
+                // v5 menampilkan ikon bahasa secara default; tetap pakai kode bahasa (ID/EN) seperti sebelumnya.
+                ->trigger(TriggerStyle::Avatar)
+                // v5 mendahulukan bahasa browser daripada cookie dan APP_LOCALE. Tetap pakai pilihan
+                // terakhir pengguna (cookie), lalu bahasa aplikasi, seperti sebelum upgrade ke v5.
+                ->userPreferredLocale(fn (): ?string => request()->cookie($switch->getCookieName()) ?? config('app.locale'));
         });
     }
 
     /**
-     * Proyek belum memakai activity log, jadi masuk dan keluar "Login Sebagai"
+     * Proyek belum memakai activity log, jadi masuk dan keluar "Masuk sebagai"
      * dicatat ke log aplikasi agar tetap bisa diaudit.
      */
     protected function logImpersonation(): void
@@ -237,6 +264,46 @@ class AppServiceProvider extends ServiceProvider
         }
     }
 
+    /**
+     * Aplikasi mencari role ini lewat namanya (User::systemRoleNames()), jadi
+     * tidak boleh diganti nama, dipindah guard, atau dihapus dari halaman Roles. Dijaga di event
+     * model supaya berlaku juga di luar halaman itu.
+     */
+    protected function protectSystemRoles(): void
+    {
+        $isSystemRole = fn (?string $name): bool => in_array($name, User::systemRoleNames(), true);
+
+        Role::deleting(fn (Role $role): bool => ! $isSystemRole($role->name));
+
+        Role::updating(function (Role $role) use ($isSystemRole): void {
+            if (! $isSystemRole($role->getOriginal('name'))) {
+                return;
+            }
+
+            if ($role->isDirty('name')) {
+                throw ValidationException::withMessages([
+                    'data.name' => 'Nama role sistem tidak boleh diubah karena dipakai langsung oleh aplikasi.',
+                ]);
+            }
+
+            // Pemberian role dan sinkronisasi mencari role ini di guard web.
+            if ($role->isDirty('guard_name')) {
+                throw ValidationException::withMessages([
+                    'data.guard_name' => 'Guard role sistem tidak boleh diubah karena dipakai langsung oleh aplikasi.',
+                ]);
+            }
+        });
+
+        // Penghapusan yang dibatalkan model tidak memberi tahu apa-apa; jelaskan alasannya.
+        DeleteAction::configureUsing(function (DeleteAction $action) use ($isSystemRole): void {
+            $blocked = fn (?Model $record): bool => $record instanceof Role && $isSystemRole($record->name);
+
+            $action
+                ->failureNotificationTitle(fn (?Model $record): ?string => $blocked($record) ? 'Data tidak dapat dihapus' : null)
+                ->failureNotificationBody(fn (?Model $record): ?string => $blocked($record) ? 'Role sistem dipakai langsung oleh aplikasi dan tidak boleh dihapus.' : null);
+        });
+    }
+
     protected function registerAuthorization(): void
     {
         Gate::policy(AssetSale::class, AssetSalePolicy::class);
@@ -247,7 +314,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(SecurityChecklistItem::class, SecurityChecklistItemPolicy::class);
         Gate::policy(ObRoom::class, ObRoomPolicy::class);
         Gate::policy(ObShift::class, ObShiftPolicy::class);
-        Gate::policy(Activity::class, ActivityPolicy::class);
         Gate::policy(Exception::class, ExceptionPolicy::class);
         Gate::policy(Role::class, RolePolicy::class);
         Gate::policy(Task::class, TaskPolicy::class);
@@ -311,11 +377,16 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Warna BadgeColor (amber, pink, rose, …) dipakai di badge entitas bisnis.
      * Harus didaftarkan ke Filament agar CSS variable warna ter-generate.
+     *
+     * 'gray' dilewati: Filament memakai nama itu untuk warna dasar panel (latar, garis,
+     * teks). Menimpanya dengan Color::Gray mengubah nuansa dark mode jadi kebiruan,
+     * berbeda dari aplikasi lain. Badge "gray" tetap tampil, memakai abu-abu bawaan panel.
      */
     protected function registerFilamentBadgeColors(): void
     {
         FilamentColor::register(
             collect(BadgeColor::cases())
+                ->reject(fn (BadgeColor $color) => $color === BadgeColor::Gray)
                 ->mapWithKeys(fn (BadgeColor $color) => [$color->value => $color->getColor()])
                 ->all()
         );

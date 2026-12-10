@@ -9,7 +9,7 @@ use App\Filament\Concerns\MemoizesTableQuery;
 use App\Filament\Resources\RentResource;
 use App\Imports\RentImport;
 use App\Models\Rent;
-use EightyNine\ExcelImport\ExcelImportAction;
+use App\Support\ExcelImport\ExcelImportAction;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 

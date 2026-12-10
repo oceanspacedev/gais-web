@@ -61,16 +61,6 @@ class ItemRequestPolicy
         return $user->can('RestoreAny:ItemRequest');
     }
 
-    public function replicate(User $user, ItemRequest $itemRequest): bool
-    {
-        return $user->can('Replicate:ItemRequest') && $this->editable($user, $itemRequest);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:ItemRequest');
-    }
-
     /**
      * Ekspor daftar ke Excel.
      */

@@ -1,1 +1,0 @@
-// Application JS entry point

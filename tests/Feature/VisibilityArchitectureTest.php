@@ -228,13 +228,13 @@ class VisibilityArchitectureTest extends TestCase
     }
 
     /**
-     * Policy model fitur: dua belas metode standar Shield (tanpa metode Sampah bila
+     * Policy model fitur: sepuluh metode standar Shield (tanpa metode Sampah bila
      * modelnya tidak soft delete), dan setiap metode per record memeriksa cakupan
      * lihat lewat visible() (atau pembungkusnya).
      */
     private function assertPolicyFollowsTheStandard(object $policy, string $model, bool $softDeletes): void
     {
-        $standard = ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny', 'replicate', 'reorder'];
+        $standard = ['viewAny', 'view', 'create', 'update', 'delete', 'deleteAny'];
 
         if ($softDeletes) {
             $standard = [...$standard, 'restore', 'restoreAny', 'forceDelete', 'forceDeleteAny'];

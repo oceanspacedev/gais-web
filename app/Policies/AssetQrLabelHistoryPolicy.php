@@ -41,16 +41,6 @@ class AssetQrLabelHistoryPolicy
         return $user->can('DeleteAny:AssetQrLabelHistory');
     }
 
-    public function replicate(User $user, AssetQrLabelHistory $assetQrLabelHistory): bool
-    {
-        return $user->can('Replicate:AssetQrLabelHistory') && $this->editable($user, $assetQrLabelHistory);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:AssetQrLabelHistory');
-    }
-
     public function forceDelete(User $user, AssetQrLabelHistory $assetQrLabelHistory): bool
     {
         return $user->can('ForceDelete:AssetQrLabelHistory') && $this->visible($user, $assetQrLabelHistory);

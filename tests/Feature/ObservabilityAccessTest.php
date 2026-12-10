@@ -7,6 +7,7 @@ use App\Support\ObservabilityAccess;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Gate;
+use Laravel\Horizon\Horizon;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -52,7 +53,7 @@ class ObservabilityAccessTest extends TestCase
     {
         $this->assertTrue(config('filament-shield.shield_resource.tabs.custom_permissions'));
         $this->assertSame(
-            ['View:Horizon', 'View:LogViewer', 'Download:LogViewer', 'Delete:LogViewer', 'View:Pulse', 'Manage:SumoImport'],
+            ['View:Horizon', 'View:LogViewer', 'Download:LogViewer', 'Delete:LogViewer', 'Manage:SumoImport'],
             array_keys(FilamentShield::getCustomPermissions()),
         );
     }
@@ -60,8 +61,8 @@ class ObservabilityAccessTest extends TestCase
     public function test_observability_permission_labels_follow_the_app_locale(): void
     {
         $expected = [
-            'id' => ['Lihat Horizon', 'Lihat Log Viewer', 'Unduh File Log', 'Hapus File Log', 'Lihat Pulse'],
-            'en' => ['View Horizon', 'View Log Viewer', 'Download Log Files', 'Delete Log Files', 'View Pulse'],
+            'id' => ['Lihat Horizon (termasuk retry job)', 'Lihat Log Viewer', 'Unduh file log', 'Hapus file log'],
+            'en' => ['View Horizon (including job retry)', 'View Log Viewer', 'Download Log Files', 'Delete Log Files'],
         ];
 
         foreach ($expected as $locale => $labels) {
@@ -82,7 +83,6 @@ class ObservabilityAccessTest extends TestCase
         $this->assertFalse(ObservabilityAccess::allowed($user));
         $this->assertFalse(Gate::forUser($user)->allows('viewHorizon'));
         $this->assertFalse(Gate::forUser($user)->allows('viewLogViewer'));
-        $this->assertFalse(Gate::forUser($user)->allows('viewPulse'));
     }
 
     public function test_super_admin_role_with_the_permissions_can_access_every_tool(): void
@@ -92,18 +92,16 @@ class ObservabilityAccessTest extends TestCase
             array_keys(ObservabilityAccess::shieldPermissions()),
         );
 
-        foreach (['viewHorizon', 'viewLogViewer', 'downloadLogFile', 'deleteLogFolder', 'viewPulse'] as $ability) {
+        foreach (['viewHorizon', 'viewLogViewer', 'downloadLogFile', 'deleteLogFolder'] as $ability) {
             $this->assertTrue(Gate::forUser($user)->allows($ability), $ability);
         }
     }
 
-    public function test_pulse_is_granted_by_its_own_permission(): void
+    public function test_pulse_is_gone(): void
     {
-        $pulseOnly = $this->userWithRole('__observability_pulse__', [ObservabilityAccess::VIEW_PULSE]);
-
-        $this->assertTrue(Gate::forUser($pulseOnly)->allows('viewPulse'));
-        $this->assertFalse(Gate::forUser($pulseOnly)->allows('viewHorizon'));
-        $this->assertFalse(Gate::forUser($pulseOnly)->allows('viewLogViewer'));
+        $this->assertFalse(Gate::has('viewPulse'));
+        $this->assertArrayNotHasKey('laravel/pulse', json_decode(file_get_contents(base_path('composer.json')), true)['require']);
+        $this->get('/pulse')->assertNotFound();
     }
 
     public function test_role_without_observability_permissions_is_denied(): void
@@ -150,15 +148,131 @@ class ObservabilityAccessTest extends TestCase
         }
     }
 
+    public function test_permissions_do_not_count_without_unrestricted_business_entity_access(): void
+    {
+        $restricted = $this->userWithRole(
+            '__observability_restricted__',
+            array_keys(ObservabilityAccess::shieldPermissions()),
+            unrestricted: false,
+        );
+
+        $this->assertFalse(ObservabilityAccess::allowed($restricted));
+        $this->assertFalse(ObservabilityAccess::canViewHorizon($restricted));
+        $this->assertFalse(ObservabilityAccess::canViewLogViewer($restricted));
+        $this->assertFalse(ObservabilityAccess::canDownloadLogs($restricted));
+        $this->assertFalse(ObservabilityAccess::canDeleteLogs($restricted));
+
+        foreach (['viewHorizon', 'viewLogViewer', 'downloadLogFile', 'downloadLogFolder', 'deleteLogFile', 'deleteLogFolder'] as $ability) {
+            $this->assertFalse(Gate::forUser($restricted)->allows($ability), $ability);
+        }
+
+        $restricted->forceFill(['access_all_business_entities' => true])->save();
+
+        $this->assertTrue(ObservabilityAccess::canViewHorizon($restricted->fresh()));
+        $this->assertTrue(ObservabilityAccess::canDeleteLogs($restricted->fresh()));
+    }
+
+    public function test_horizon_over_http_follows_view_horizon_and_unrestricted_reach(): void
+    {
+        $this->get('/horizon')->assertForbidden();
+
+        $allowed = $this->userWithRole('__observability_horizon__', [ObservabilityAccess::VIEW_HORIZON]);
+        $logsOnly = $this->userWithRole('__observability_logs__', [ObservabilityAccess::VIEW_LOG_VIEWER]);
+        $restricted = $this->userWithRole('__observability_horizon__', [ObservabilityAccess::VIEW_HORIZON], unrestricted: false);
+        $withoutPermission = $this->userWithRole('__observability_none__');
+
+        $this->actingAs($allowed)->get('/horizon')->assertOk();
+        $this->actingAs($logsOnly)->get('/horizon')->assertForbidden();
+        $this->actingAs($restricted)->get('/horizon')->assertForbidden();
+        $this->actingAs($withoutPermission)->get('/horizon')->assertForbidden();
+    }
+
+    public function test_account_deactivated_after_login_loses_horizon_ui_and_api(): void
+    {
+        $superAdmin = $this->userWithRole(
+            config('filament-shield.super_admin.name'),
+            array_keys(ObservabilityAccess::shieldPermissions()),
+        );
+        $holder = $this->userWithRole('__observability_horizon__', [ObservabilityAccess::VIEW_HORIZON]);
+
+        foreach ([$superAdmin, $holder] as $user) {
+            $this->actingAs($user)->get('/horizon')->assertOk();
+            $this->actingAs($user)->getJson('/horizon/api/stats')->assertOk();
+
+            // Deactivated by someone else while this session stays open.
+            User::query()->whereKey($user->getKey())->update(['login_disabled_at' => now()]);
+
+            $this->actingAs($user->fresh())->get('/horizon')->assertForbidden();
+            $this->actingAs($user->fresh())->getJson('/horizon/api/stats')->assertForbidden();
+
+            foreach (['viewHorizon', 'viewLogViewer', 'downloadLogFile', 'deleteLogFile'] as $ability) {
+                $this->assertFalse(Gate::forUser($user->fresh())->allows($ability), $ability);
+            }
+        }
+    }
+
+    public function test_deactivated_account_is_refused_before_any_gate_runs(): void
+    {
+        // Stands in for an authorization that would let everyone through.
+        $authUsing = Horizon::$authUsing;
+        Horizon::auth(fn (): bool => true);
+
+        try {
+            $user = $this->userWithRole('__observability_none__');
+
+            $this->actingAs($user)->get('/horizon')->assertOk();
+
+            User::query()->whereKey($user->getKey())->update(['login_disabled_at' => now()]);
+
+            $this->actingAs($user->fresh())->get('/horizon')->assertForbidden();
+            $this->actingAs($user->fresh())->getJson('/horizon/api/stats')->assertForbidden();
+        } finally {
+            Horizon::$authUsing = $authUsing;
+        }
+    }
+
+    public function test_admin_sidebar_footer_links_follow_each_permission(): void
+    {
+        $this->withoutVite();
+
+        $superAdmin = config('filament-shield.super_admin.name');
+        $horizon = 'href="'.url('/horizon').'"';
+        $logViewer = 'href="'.url('/log-viewer').'"';
+
+        $this->actingAs($this->userWithRole($superAdmin, array_keys(ObservabilityAccess::shieldPermissions())))
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee($horizon, false)
+            ->assertSee($logViewer, false);
+
+        $this->actingAs($this->userWithRole($superAdmin, [ObservabilityAccess::VIEW_LOG_VIEWER]))
+            ->get('/admin')
+            ->assertOk()
+            ->assertDontSee($horizon, false)
+            ->assertSee($logViewer, false);
+
+        $this->actingAs($this->userWithRole($superAdmin, array_keys(ObservabilityAccess::shieldPermissions()), unrestricted: false))
+            ->get('/admin')
+            ->assertOk()
+            ->assertDontSee($horizon, false)
+            ->assertDontSee($logViewer, false);
+
+        $this->actingAs($this->userWithRole($superAdmin))
+            ->get('/admin')
+            ->assertOk()
+            ->assertDontSee($horizon, false)
+            ->assertDontSee($logViewer, false);
+    }
+
     /**
      * @param  list<string>  $permissions
      */
-    private function userWithRole(string $roleName, array $permissions = []): User
+    private function userWithRole(string $roleName, array $permissions = [], bool $unrestricted = true): User
     {
         $role = Role::findOrCreate($roleName, 'web');
         $role->syncPermissions($permissions);
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['access_all_business_entities' => $unrestricted]);
         $user->assignRole($role);
 
         return $user->fresh();

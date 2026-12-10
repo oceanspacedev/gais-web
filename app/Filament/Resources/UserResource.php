@@ -223,7 +223,7 @@ class UserResource extends Resource
         $canManageAccess = Auth::user()->can('manageAccess', User::class);
 
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['roles', 'businessEntity', 'accessibleBusinessEntities', 'approver']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['roles', 'permissions', 'businessEntity', 'accessibleBusinessEntities', 'approver']))
             ->columns([
                 TextColumn::make('name')
                     ->searchable()
@@ -311,7 +311,12 @@ class UserResource extends Resource
             ->columnToggleFormColumns(2)
             ->actions([
                 Impersonate::make()
-                    ->redirectTo(fn (): string => filament()->getUrl()),
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (User $record): string => __('filament-impersonate::action.modal_heading', ['name' => filament()->getUserName($record)]))
+                    ->modalDescription(__('filament-impersonate::action.modal_description'))
+                    ->modalSubmitActionLabel(__('filament-impersonate::action.modal_submit'))
+                    ->redirectTo(fn (): string => filament()->getUrl())
+                    ->backTo(fn (): string => static::getUrl('index')),
                 EditAction::make(),
             ])
             ->bulkActions([

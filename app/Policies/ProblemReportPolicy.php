@@ -61,16 +61,6 @@ class ProblemReportPolicy
         return $user->can('RestoreAny:ProblemReport');
     }
 
-    public function replicate(User $user, ProblemReport $problemReport): bool
-    {
-        return $user->can('Replicate:ProblemReport') && $this->editable($user, $problemReport);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:ProblemReport');
-    }
-
     /**
      * Ekspor daftar ke Excel.
      */
@@ -88,7 +78,7 @@ class ProblemReportPolicy
     }
 
     /**
-     * Tahap Executor: memproses, menyelesaikan, atau membatalkan.
+     * Tahap GA: memproses, menyelesaikan, atau membatalkan.
      */
     public function process(User $user): bool
     {

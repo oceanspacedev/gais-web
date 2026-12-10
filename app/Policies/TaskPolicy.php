@@ -90,20 +90,4 @@ class TaskPolicy
     {
         return $user->can('RestoreAny:Task');
     }
-
-    /**
-     * Determine whether the user can replicate.
-     */
-    public function replicate(User $user, Task $task): bool
-    {
-        return $user->can('Replicate:Task') && $this->editable($user, $task);
-    }
-
-    /**
-     * Determine whether the user can reorder.
-     */
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:Task');
-    }
 }

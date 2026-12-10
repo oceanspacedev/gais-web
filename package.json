@@ -1,17 +1,19 @@
 {
+    "$schema": "https://www.schemastore.org/package.json",
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "vite",
-        "build": "vite build"
+        "build": "vite build",
+        "dev": "vite"
     },
     "devDependencies": {
-        "@tailwindcss/forms": "^0.5.7",
-        "@tailwindcss/typography": "^0.5.13",
-        "@tailwindcss/vite": "^4.3.2",
-        "axios": "^1.6.4",
-        "laravel-vite-plugin": "^3.1.0",
-        "tailwindcss": "^4.3.2",
-        "vite": "^8.1.0"
+        "@tailwindcss/vite": "^4.3.5",
+        "concurrently": "^9.0.1",
+        "laravel-vite-plugin": "^3.2.1",
+        "tailwindcss": "^4.3.5",
+        "vite": "^8.4.1"
+    },
+    "optionalDependencies": {
+        "@laravel/multiplex": "^0.4.1"
     }
 }

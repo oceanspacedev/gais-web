@@ -45,14 +45,6 @@ class Division extends Model
     }
 
     /**
-     * Jenis gangguan yang dilihat pemegang "Lihat Data Semua User" di divisi ini.
-     */
-    public function problemReportScopes(): HasMany
-    {
-        return $this->hasMany(ProblemReportScope::class);
-    }
-
-    /**
      * Semua record terlihat; pembatasan hanya lewat izin Shield di policy.
      */
     public static function visibility(): Visibility

@@ -22,7 +22,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Pengaturan pengingat WhatsApp (sumo: Pengaturan > Notifikasi WA): nomor
- * tujuan global, jam kirim, hari-hari pengingat, uji kirim, dan ganti nomor.
+ * tujuan global, jam kirim, hari-hari pengingat, saklar notifikasi laporan
+ * gangguan, uji kirim, dan ganti nomor.
  */
 class WaNotificationSettings extends Page implements HasForms
 {
@@ -51,6 +52,7 @@ class WaNotificationSettings extends Page implements HasForms
         $this->form->fill(WaNotificationSetting::current()->only([
             'is_enabled', 'target_phones', 'send_time', 'remind_rent', 'rent_days_before',
             'remind_insurance', 'insurance_days_before', 'remind_request_cutoff', 'request_cutoff_days_before',
+            'notify_problem_report',
         ]));
     }
 
@@ -63,7 +65,10 @@ class WaNotificationSettings extends Page implements HasForms
                 Section::make('Umum')
                     ->columns(2)
                     ->schema([
-                        Toggle::make('is_enabled')->label('Aktifkan pengingat WhatsApp')->columnSpanFull(),
+                        Toggle::make('is_enabled')
+                            ->label('Aktifkan pengingat WhatsApp')
+                            ->helperText('Saklar utama: bila mati, pengingat jatuh tempo dan notifikasi laporan gangguan tidak dikirim lewat WhatsApp.')
+                            ->columnSpanFull(),
                         TextInput::make('target_phones')
                             ->label('Nomor tujuan global')
                             ->helperText('Pisahkan dengan koma. Dipakai bila data sewa/asuransi tidak punya nomor sendiri.')
@@ -79,6 +84,12 @@ class WaNotificationSettings extends Page implements HasForms
                         TextInput::make('insurance_days_before')->label('Hari sebelum (asuransi)')->regex('/^\d+(,\s*\d+)*$/'),
                         Toggle::make('remind_request_cutoff')->label('Cutoff pengajuan barang'),
                         TextInput::make('request_cutoff_days_before')->label('Hari sebelum (cutoff)')->regex('/^\d+(,\s*\d+)*$/'),
+                    ]),
+                Section::make('Laporan Gangguan')
+                    ->schema([
+                        Toggle::make('notify_problem_report')
+                            ->label('Laporan gangguan baru')
+                            ->helperText('Kirim WhatsApp ke PIC lokasi/cakupan dan ke pelapor saat laporan masuk, langsung tanpa menunggu jam kirim. Penerima tanpa nomor WhatsApp tetap mendapat notifikasi lonceng di aplikasi. PIC diatur di Lapor Gangguan > Lokasi / Cakupan.'),
                     ]),
             ]);
     }

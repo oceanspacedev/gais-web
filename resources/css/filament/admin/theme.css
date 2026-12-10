@@ -41,14 +41,6 @@
         color: var(--primary-500);
     }
 
-    .mky-header .language-switch-trigger {
-        @apply shrink-0;
-    }
-
-    .mky-header .fi-dropdown.fi-user-menu:has(.language-switch-trigger) {
-        @apply inline-flex items-center;
-    }
-
     /*
      * Halaman detail dua kolom: kotak terakhir di kolom yang lebih pendek
      * memanjang sampai bawahnya sejajar dengan kolom satunya. Kotak yang
@@ -83,4 +75,18 @@
  */
 .fi-ta-ctn .fi-ta-header-ctn {
     z-index: auto;
+}
+
+/*
+ * Tombol bahasa (filament-language-switch v5) di header Mekaya: buang -me-2 bawaan
+ * plugin (dibuat untuk topbar standar Filament) agar jaraknya ke menu pengguna tetap,
+ * dan pakai latar warna primer seperti sebelumnya. Harus unlayered supaya menang dari
+ * utilitas plugin (bg-gray-100, -me-2).
+ */
+.mky-header .fi-ls > .fi-dropdown {
+    margin-inline-end: 0;
+}
+
+.mky-header .fi-ls-trigger {
+    @apply bg-primary-500/10;
 }

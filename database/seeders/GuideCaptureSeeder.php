@@ -99,15 +99,16 @@ class GuideCaptureSeeder extends Seeder
         InsuranceScope::firstOrCreate(['name' => 'PAR']);
         InsuranceProvider::firstOrCreate(['name' => 'ACA']);
 
-        foreach (['UMUM', 'LISTRIK', 'AC'] as $name) {
-            ProblemReportCategory::firstOrCreate(['name' => $name]);
-        }
-
         // Aset dan BA: staf GA, staf penerima, dan aset stok yang selalu dikembalikan ke Tersedia.
         $job = fn (string $title): ?int => JobTitle::where('title', $title)->value('id');
-        $user('ga', 'Gita General Affair', 'general_affair', ['job_title_id' => $job('GENERAL AFFAIR OFFICER')]);
+        $gaStaff = $user('ga', 'Gita General Affair', 'general_affair', ['job_title_id' => $job('GENERAL AFFAIR OFFICER')]);
         $user('budi', 'Budi Santoso', 'requester', ['division_id' => $sales->id, 'job_title_id' => $job('MT WAREHOUSE STAFF')]);
         $user('ob', 'Oki Office Boy', 'office_boy', ['job_title_id' => $job('OFFICE BOY')]);
+
+        // Lokasi/cakupan gangguan dengan staf GA contoh sebagai PIC, supaya laporan contoh memunculkan notifikasi.
+        foreach (['HEAD OFFICE', 'TOKO', 'GUDANG'] as $name) {
+            ProblemReportCategory::firstOrCreate(['name' => $name])->pics()->sync([$gaStaff->id]);
+        }
 
         $asset = fn (string $name, string $category, string $brand): Asset => Asset::withoutGlobalScopes()->updateOrCreate(
             ['name' => $name],

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\DenyDisabledAccounts;
 use Illuminate\Support\Str;
 
 return [
@@ -17,12 +18,13 @@ return [
         Str::slug((string) env('APP_NAME', 'laravel'), '_').'_horizon:'
     ),
 
-    'middleware' => ['web'],
+    'middleware' => ['web', DenyDisabledAccounts::class],
 
     'waits' => [
         'redis:default' => 60,
         'redis:notifications' => 120,
         'redis:exports' => 120,
+        'redis-long:long-running' => 3600,
     ],
 
     'trim' => [

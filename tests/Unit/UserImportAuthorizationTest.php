@@ -5,7 +5,7 @@ namespace Tests\Unit;
 use App\Filament\Resources\UserResource\Pages\ListUsers;
 use App\Models\User;
 use App\Policies\UserPolicy;
-use EightyNine\ExcelImport\ExcelImportAction;
+use App\Support\ExcelImport\ExcelImportAction;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Mockery;

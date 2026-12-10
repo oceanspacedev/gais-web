@@ -78,7 +78,7 @@ return [
         'replicate' => 'Replicate',
         'export' => 'Export',
         'import' => 'Import',
-        'impersonate' => 'Impersonate',
+        'impersonate' => 'Sign in as another account',
         'manage_stock' => 'Manage Stock BA',
         'manage_condition' => 'Manage Condition (Sold/Damaged/Lost/Repair)',
         'repair_validation' => 'Repair Recipient Validation',
@@ -99,10 +99,9 @@ return [
         'change_applicant' => 'Change applicant',
 
         // Custom permissions
-        'view_horizon' => 'View Horizon',
+        'view_horizon' => 'View Horizon (including job retry)',
         'view_log_viewer' => 'View Log Viewer',
         'download_log_viewer' => 'Download Log Files',
         'delete_log_viewer' => 'Delete Log Files',
-        'view_pulse' => 'View Pulse',
     ],
 ];

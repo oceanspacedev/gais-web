@@ -546,7 +546,7 @@ class AssetTransferResource extends Resource
             : $type->requiresGeneralAffairTo();
 
         return User::query()
-            ->whereDoesntHave('roles', fn (Builder $roles) => $roles->where('name', 'super_admin'))
+            ->whereDoesntHave('roles', fn (Builder $roles) => $roles->where('name', User::superAdminRoleName()))
             ->when($requiresGeneralAffair, fn (Builder $query) => $query->generalAffair())
             ->when(filled($excludeUserId), fn (Builder $query) => $query->whereKeyNot($excludeUserId))
             ->when(filled($search), fn (Builder $query) => $query->where('name', 'like', "%{$search}%"))

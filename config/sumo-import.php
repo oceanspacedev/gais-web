@@ -131,16 +131,6 @@ return [
     ],
 
     /*
-     * Cakupan jenis gangguan per divisi (problem_report_scopes): divisions.id (sumo) =>
-     * daftar [problem_report_category_id, dikecualikan?]. Sumo: executor HCM hanya
-     * menangani gangguan UMUM (id 7), executor lain (MIS-IT) selain UMUM.
-     */
-    'problem_report_scopes' => [
-        6 => [[7, false]],  // HCM: hanya UMUM
-        11 => [[7, true]],  // MIS-IT: selain UMUM
-    ],
-
-    /*
      * Penggabungan user manual: users.id (sumo) => users.id (GAIS), atau false
      * supaya selalu dibuat akun baru. Tanpa entri, impor menggabungkan otomatis bila
      * username sama, atau bila nama lengkap (minimal dua kata) hanya dipakai satu

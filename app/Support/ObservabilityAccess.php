@@ -20,8 +20,6 @@ final class ObservabilityAccess
 
     public const DELETE_LOGS = 'Delete:LogViewer';
 
-    public const VIEW_PULSE = 'View:Pulse';
-
     /**
      * @return array<string, string>
      */
@@ -32,7 +30,6 @@ final class ObservabilityAccess
             self::VIEW_LOG_VIEWER => 'View Log Viewer',
             self::DOWNLOAD_LOGS => 'Download Log Viewer Files',
             self::DELETE_LOGS => 'Delete Log Viewer Files',
-            self::VIEW_PULSE => 'View Pulse',
         ];
     }
 
@@ -52,11 +49,6 @@ final class ObservabilityAccess
     public static function canViewLogViewer(?Authenticatable $user): bool
     {
         return self::granted($user, self::VIEW_LOG_VIEWER);
-    }
-
-    public static function canViewPulse(?Authenticatable $user): bool
-    {
-        return self::granted($user, self::VIEW_PULSE);
     }
 
     public static function canDownloadLogs(?Authenticatable $user): bool
@@ -79,7 +71,6 @@ final class ObservabilityAccess
         Gate::define('downloadLogFolder', fn ($actor = null): bool => self::canDownloadLogs($user($actor)));
         Gate::define('deleteLogFile', fn ($actor = null): bool => self::canDeleteLogs($user($actor)));
         Gate::define('deleteLogFolder', fn ($actor = null): bool => self::canDeleteLogs($user($actor)));
-        Gate::define('viewPulse', fn ($actor = null): bool => self::canViewPulse($user($actor)));
     }
 
     /**
@@ -99,8 +90,17 @@ final class ObservabilityAccess
         ];
     }
 
+    /**
+     * Logs and job payloads hold every business entity's data, so the Shield
+     * permission only counts for users who already reach all entities. A
+     * deactivated account is refused even on a session opened earlier; the
+     * routes also refuse it before any gate (DenyDisabledAccounts).
+     */
     private static function granted(?Authenticatable $user, string $permission): bool
     {
-        return $user instanceof User && $user->checkPermissionTo($permission);
+        return $user instanceof User
+            && ! $user->isLoginDisabled()
+            && $user->hasUnrestrictedBusinessEntityAccess()
+            && $user->checkPermissionTo($permission);
     }
 }

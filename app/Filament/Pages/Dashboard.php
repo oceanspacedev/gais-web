@@ -106,7 +106,7 @@ class Dashboard extends BaseDashboard
             $this->section(
                 'gangguan',
                 'Lapor Gangguan',
-                'Laporan terbuka, kecepatan penanganan, jenis gangguan, dan pelapor terbanyak.',
+                'Laporan terbuka, kecepatan penanganan, lokasi/cakupan, dan pelapor terbanyak.',
                 Heroicon::OutlinedExclamationTriangle,
                 ProblemReportResource::class,
                 [

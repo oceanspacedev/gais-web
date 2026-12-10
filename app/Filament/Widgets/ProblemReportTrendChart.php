@@ -39,7 +39,7 @@ class ProblemReportTrendChart extends ChartWidget
 
     protected function getFilters(): ?array
     {
-        return ['all' => 'Semua jenis'] + ProblemReportCategory::query()->orderBy('name')->pluck('name', 'id')->all();
+        return ['all' => 'Semua lokasi'] + ProblemReportCategory::filterOptions();
     }
 
     protected function getData(): array

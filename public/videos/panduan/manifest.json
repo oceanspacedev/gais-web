@@ -347,66 +347,66 @@
   },
   "gangguan-konfirmasi": {
     "title": "Pelapor mengonfirmasi hasil",
-    "duration": 39,
+    "duration": 24,
     "chapters": [
       {
         "t": 0,
         "label": "Buka laporan yang sudah selesai dikerjakan"
       },
       {
-        "t": 20.3,
+        "t": 7.4,
         "label": "Klik Konfirmasi Selesai dan tulis ulasan"
       },
       {
-        "t": 29.6,
+        "t": 16,
         "label": "Klik Konfirmasi; laporan tertutup"
       }
     ]
   },
   "gangguan-lapor": {
     "title": "Pelapor membuat laporan gangguan",
-    "duration": 53,
+    "duration": 42,
     "chapters": [
       {
         "t": 1,
         "label": "Buka menu Laporan Gangguan, lalu klik Lapor Gangguan"
       },
       {
-        "t": 12.1,
-        "label": "Pilih jenis gangguan, isi judul dan keterangannya"
+        "t": 6.9,
+        "label": "Pilih lokasi/cakupan gangguan, isi judul dan keterangannya"
       },
       {
-        "t": 24.6,
+        "t": 24,
         "label": "Unggah foto kerusakan (wajib)"
       },
       {
-        "t": 35.2,
+        "t": 33,
         "label": "Klik Buat untuk mengirim laporan"
       }
     ]
   },
   "gangguan-proses": {
-    "title": "Executor memproses laporan",
-    "duration": 56,
+    "title": "GA memproses laporan",
+    "duration": 38,
     "chapters": [
       {
         "t": 0,
         "label": "Buka laporan yang masuk dari menu Laporan Gangguan"
       },
       {
-        "t": 20.8,
-        "label": "Klik Proses (Executor), pilih status Selesai"
+        "t": 7.2,
+        "label": "Klik Proses (GA), pilih status Selesai"
       },
       {
-        "t": 27.1,
+        "t": 12.8,
         "label": "Unggah foto hasil dan tulis hasil pengerjaan"
       },
       {
-        "t": 44.1,
+        "t": 27.7,
         "label": "Klik Kirim; pelapor tinggal mengonfirmasi"
       },
       {
-        "t": 49.7,
+        "t": 32.3,
         "label": "Foto sebelum dan sesudah tersimpan di laporan"
       }
     ]
@@ -482,20 +482,20 @@
     ]
   },
   "jenis-gangguan": {
-    "title": "Menambah jenis gangguan",
-    "duration": 30,
+    "title": "Menambah lokasi / cakupan gangguan",
+    "duration": 26,
     "chapters": [
       {
         "t": 0,
-        "label": "Buka menu Jenis Gangguan, lalu klik tombol Buat"
+        "label": "Buka menu Lokasi / Cakupan, lalu klik tombol Buat"
       },
       {
-        "t": 14.4,
-        "label": "Isi nama jenis gangguan"
+        "t": 6.2,
+        "label": "Isi nama lokasi/cakupan dan pilih PIC GA-nya"
       },
       {
-        "t": 18.4,
-        "label": "Klik Buat; pelapor bisa memilihnya saat membuat laporan"
+        "t": 15.7,
+        "label": "Klik Buat; pelapor bisa memilihnya dan PIC dikabari tiap ada laporan baru"
       }
     ]
   },
@@ -1286,12 +1286,16 @@
         "label": "Buka grup Pengaturan, lalu menu Notifikasi WA"
       },
       {
-        "t": 11.8,
+        "t": 6.3,
         "label": "Atur jam kirim dan nomor penerima global"
       },
       {
-        "t": 13.5,
+        "t": 8,
         "label": "Nyalakan jenis pengingat dan atur H- pengirimannya"
+      },
+      {
+        "t": 10.7,
+        "label": "Saklar Laporan gangguan baru: WhatsApp ke PIC lokasi dan pelapor saat laporan masuk"
       }
     ]
   }

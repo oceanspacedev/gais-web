@@ -6,8 +6,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Pengaturan tunggal pengingat WhatsApp: satu baris, yang pertama ada (impor sumo
- * menulisnya dengan id 1, tetapi id-nya tidak diandalkan).
+ * Pengaturan tunggal WhatsApp (pengingat jatuh tempo dan notifikasi laporan
+ * gangguan): satu baris, yang pertama ada (impor sumo menulisnya dengan id 1,
+ * tetapi id-nya tidak diandalkan).
  */
 class WaNotificationSetting extends Model
 {
@@ -16,6 +17,7 @@ class WaNotificationSetting extends Model
     protected $fillable = [
         'is_enabled', 'target_phones', 'send_time', 'remind_rent', 'rent_days_before',
         'remind_insurance', 'insurance_days_before', 'remind_request_cutoff', 'request_cutoff_days_before',
+        'notify_problem_report',
     ];
 
     protected $casts = [
@@ -23,6 +25,7 @@ class WaNotificationSetting extends Model
         'remind_rent' => 'boolean',
         'remind_insurance' => 'boolean',
         'remind_request_cutoff' => 'boolean',
+        'notify_problem_report' => 'boolean',
     ];
 
     public static function current(): self
@@ -37,6 +40,7 @@ class WaNotificationSetting extends Model
             'insurance_days_before' => '30,14,7,1',
             'remind_request_cutoff' => true,
             'request_cutoff_days_before' => '3,1',
+            'notify_problem_report' => true,
         ]);
     }
 

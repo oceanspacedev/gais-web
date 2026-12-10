@@ -50,7 +50,7 @@ class ProblemReportsRelationManager extends RelationManager
             ->query(fn (): Builder => static::visibleQuery($this->getOwnerRecord())->with('category'))
             ->columns([
                 TextColumn::make('code')->label('Kode')->badge()->color('primary')->searchable(),
-                TextColumn::make('category.name')->label('Jenis')->placeholder('-'),
+                TextColumn::make('category.name')->label('Lokasi / Cakupan')->placeholder('-'),
                 TextColumn::make('description')->label('Keterangan')->limit(50)->wrap(),
                 TextColumn::make('reported_at')->label('Dilaporkan')->dateTime('d/m/Y H:i')->sortable(),
                 TextColumn::make('status')->label('Status')->badge(),

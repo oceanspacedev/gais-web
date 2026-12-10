@@ -20,6 +20,7 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -27,6 +28,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use InvalidArgumentException;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -44,6 +46,11 @@ class User extends Authenticatable implements FilamentUser, HasName
      * dan menerima pengembalian aset ke stok (BA Pengembalian).
      */
     public const GENERAL_AFFAIR_ROLE = 'general_affair';
+
+    /**
+     * Role petugas kebersihan: hanya pemegangnya yang bisa diberi tugas OB.
+     */
+    public const OFFICE_BOY_ROLE = 'office_boy';
 
     /**
      * The attributes that are mass assignable.
@@ -190,29 +197,88 @@ class User extends Authenticatable implements FilamentUser, HasName
 
     /**
      * Filament Impersonate: controlled by the Shield `Impersonate:User` permission.
+     * A disabled account may not come back either (see EnsureImpersonatorMayReturn).
      */
     public function canImpersonate(): bool
     {
-        return $this->can('impersonate', self::class);
+        return ! $this->isLoginDisabled() && $this->can('impersonate', self::class);
     }
 
     /**
-     * Filament Impersonate: only users with a role, only within the
-     * impersonator's business entities, and never a super admin.
+     * Filament Impersonate. The target must have a role, may not be a super
+     * admin, must be allowed into the panel, and may reach no business entity
+     * and hold no permission that the impersonator lacks. Super admins get no
+     * exception: their access is plain permission rows and the entity flag.
+     * Checked for every row of the Users table, so the answer is kept per request.
      */
     public function canBeImpersonated(): bool
     {
-        if ($this->roles->isEmpty() || $this->isSuperAdmin()) {
+        return once(function (): bool {
+            if ($this->roles->isEmpty() || $this->isSuperAdmin()) {
+                return false;
+            }
+
+            if (! $this->canAccessPanel(Filament::getCurrentOrDefaultPanel())) {
+                return false;
+            }
+
+            $impersonator = Filament::auth()->user();
+
+            if (! $impersonator instanceof self) {
+                return false;
+            }
+
+            return $impersonator->coversBusinessEntitiesOf($this) && $impersonator->coversPermissionsOf($this);
+        });
+    }
+
+    /**
+     * The target's own entity is reachable, and so is everything else the target reaches.
+     */
+    private function coversBusinessEntitiesOf(self $target): bool
+    {
+        if (! $this->canAccessBusinessEntity($target->business_entity_id)) {
             return false;
         }
 
-        $impersonator = Filament::auth()->user();
-
-        if (! $impersonator instanceof self) {
-            return false;
+        if ($this->hasUnrestrictedBusinessEntityAccess()) {
+            return true;
         }
 
-        return $impersonator->canAccessBusinessEntity($this->business_entity_id);
+        return ! $target->hasUnrestrictedBusinessEntityAccess()
+            && array_diff($target->accessibleBusinessEntityIds(), $this->accessibleBusinessEntityIds()) === [];
+    }
+
+    /**
+     * Every permission of the target, through roles and direct, is also held by this user.
+     */
+    private function coversPermissionsOf(self $target): bool
+    {
+        $held = $this->impersonationPermissionCover();
+
+        return array_diff($target->roles->modelKeys(), $held['roles']) === []
+            && array_diff($target->permissions->modelKeys(), $held['permissions']) === [];
+    }
+
+    /**
+     * Own permission ids and the roles made up only of those permissions.
+     * Two queries per request, however many rows the Users table shows.
+     *
+     * @return array{permissions: list<int|string>, roles: list<int|string>}
+     */
+    private function impersonationPermissionCover(): array
+    {
+        return once(function (): array {
+            $permissionIds = $this->getAllPermissions()->modelKeys();
+
+            return [
+                'permissions' => $permissionIds,
+                'roles' => Role::query()
+                    ->whereDoesntHave('permissions', fn (Builder $query): Builder => $query->whereKeyNot($permissionIds))
+                    ->pluck('id')
+                    ->all(),
+            ];
+        });
     }
 
     public function isGeneralAffair(): bool
@@ -232,9 +298,25 @@ class User extends Authenticatable implements FilamentUser, HasName
         return $username !== '' && in_array($username, $sharedUsernames, true);
     }
 
+    public static function superAdminRoleName(): string
+    {
+        return (string) config('filament-shield.super_admin.name', 'super_admin');
+    }
+
+    /**
+     * Role yang dicari aplikasi lewat namanya, jadi tidak boleh diganti nama
+     * atau dihapus dari halaman Roles.
+     *
+     * @return list<string>
+     */
+    public static function systemRoleNames(): array
+    {
+        return [self::superAdminRoleName(), self::GENERAL_AFFAIR_ROLE, self::OFFICE_BOY_ROLE];
+    }
+
     public function isSuperAdmin(): bool
     {
-        return $this->hasRole(config('filament-shield.super_admin.name', 'super_admin'));
+        return $this->hasRole(self::superAdminRoleName());
     }
 
     /**
@@ -354,6 +436,14 @@ class User extends Authenticatable implements FilamentUser, HasName
     public function problemReports(): HasMany
     {
         return $this->hasMany(ProblemReport::class);
+    }
+
+    /**
+     * Lokasi/cakupan laporan gangguan yang PIC-nya user ini.
+     */
+    public function picProblemReportCategories(): BelongsToMany
+    {
+        return $this->belongsToMany(ProblemReportCategory::class, 'problem_report_category_user')->withTimestamps();
     }
 
     /**

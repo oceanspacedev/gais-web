@@ -1,6 +1,7 @@
 <?php
 
 return [
-    'impersonating' => 'Anda sedang login sebagai',
-    'leave' => 'Kembali ke Akun Saya',
+    'impersonating' => 'Anda sedang masuk sebagai',
+    'impersonator' => 'Akun Anda:',
+    'leave' => 'Kembali ke akun saya',
 ];

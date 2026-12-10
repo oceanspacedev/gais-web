@@ -10,7 +10,7 @@ use App\Models\AssetSale;
 use App\Models\BusinessEntity;
 use App\Models\CustomAssetAttribute;
 use App\Models\User;
-use EightyNine\ExcelImport\Exceptions\ImportStoppedException;
+use App\Support\ExcelImport\Exceptions\ImportStoppedException;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;

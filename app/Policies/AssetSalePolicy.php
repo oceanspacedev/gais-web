@@ -66,16 +66,6 @@ class AssetSalePolicy
         return $user->can('RestoreAny:AssetSale');
     }
 
-    public function replicate(User $user, AssetSale $assetSale): bool
-    {
-        return $user->can('Replicate:AssetSale') && $this->editable($user, $assetSale);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:AssetSale');
-    }
-
     /**
      * Ekspor riwayat penjualan ke Excel.
      */

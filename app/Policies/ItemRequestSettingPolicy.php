@@ -60,14 +60,4 @@ class ItemRequestSettingPolicy
     {
         return $user->can('RestoreAny:ItemRequestSetting');
     }
-
-    public function replicate(User $user, ItemRequestSetting $itemRequestSetting): bool
-    {
-        return $user->can('Replicate:ItemRequestSetting') && $this->editable($user, $itemRequestSetting);
-    }
-
-    public function reorder(User $user): bool
-    {
-        return $user->can('Reorder:ItemRequestSetting');
-    }
 }

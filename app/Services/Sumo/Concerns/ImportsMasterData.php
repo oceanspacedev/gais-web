@@ -50,7 +50,9 @@ trait ImportsMasterData
     {
         $this->importNamedMaster('categories', 'category', 'product_categories');
         $this->importNamedMaster('unit_types', 'unit_type', 'unit_types');
-        $this->importNamedMaster('problem_report_categories', 'problem_report_category', 'problem_report_categories');
+        // Jenis gangguan sumo hanya menjadi label laporan lama: GAIS memakai lokasi/cakupan
+        // ber-PIC, jadi jenis lama masuk dalam keadaan nonaktif (tidak ditawarkan ke pelapor).
+        $this->importNamedMaster('problem_report_categories', 'problem_report_category', 'problem_report_categories', ['is_active' => false]);
         $this->importNamedMaster('insurance_providers', 'insurance_provider', 'insurance_providers');
         $this->importNamedMaster('insurance_categories', 'insurance_category', 'insurance_categories');
         $this->importNamedMaster('insurance_scopes', 'insurance_scope', 'insurance_scopes');
@@ -60,12 +62,15 @@ trait ImportsMasterData
         $this->importWaNotificationSettings();
     }
 
-    private function importNamedMaster(string $sourceTable, string $nameColumn, string $targetTable): void
+    /**
+     * @param  array<string, mixed>  $defaults  kolom tambahan untuk baris baru
+     */
+    private function importNamedMaster(string $sourceTable, string $nameColumn, string $targetTable, array $defaults = []): void
     {
         $rows = [];
 
         foreach ($this->source($sourceTable)->orderBy('id')->get() as $row) {
-            $rows[] = ['id' => (int) $row->id, 'name' => $this->str($row->{$nameColumn}) ?? "#{$row->id}"] + $this->timestamps($row);
+            $rows[] = ['id' => (int) $row->id, 'name' => $this->str($row->{$nameColumn}) ?? "#{$row->id}"] + $defaults + $this->timestamps($row);
         }
 
         $this->upsert($targetTable, $rows, ['name', 'updated_at', 'deleted_at'], $targetTable);

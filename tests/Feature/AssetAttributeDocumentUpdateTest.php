@@ -97,7 +97,8 @@ class AssetAttributeDocumentUpdateTest extends TestCase
     public function test_admin_can_access_asset_page_with_action_group(): void
     {
         $admin = User::factory()->create();
-        $admin->assignRole('admin');
+        // Izin diberikan langsung: migrasi tidak memberi role `admin` izin Aset, jadi isinya berbeda di tiap database.
+        $admin->givePermissionTo('ViewAny:Asset');
 
         $this->actingAs($admin);
 

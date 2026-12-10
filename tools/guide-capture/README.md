@@ -27,9 +27,9 @@ Akun contoh dari `GuideCaptureSeeder` (semua kata sandi `password`). Bagian memi
 | `pemohon` | requester | membuat pengajuan (ATK dan ASSET/NONASSET) dan laporan gangguan, konfirmasi |
 | `karyawan` | (tanpa role, tanpa divisi) | memilih divisi sendiri di Pengajuan Barang; divisinya dikosongkan lagi sebelum direkam |
 | `accounting` | accounting | status PO lewat tahap Accounting terpisah |
-| `executor` | executor | setujui jumlah, proses pengajuan dan gangguan |
+| `executor` | executor | setujui jumlah, proses pengajuan |
 | `ob` | office_boy | foto sebelum dan sesudah |
-| `ga`, `budi` | general_affair, requester | pihak BA (serah terima, pengalihan, pengembalian); `ga` juga memproses pengajuan ASSET/NONASSET sambil mengisi status PO, dan merekam Division (super_admin belum punya izin Division) |
+| `ga`, `budi` | general_affair, requester | pihak BA (serah terima, pengalihan, pengembalian); `ga` juga memproses pengajuan ASSET/NONASSET sambil mengisi status PO, memproses laporan gangguan sebagai PIC lokasi contoh, dan merekam Division (super_admin belum punya izin Division) |
 | `satpam` | security | mengisi Security Checksheet |
 
 Reset (`resetData`) menghapus pengajuan, laporan, BA, servis, checksheet, dan data buatan bagian `setup`/`isi-aset`/`user-baru`, lalu menjalankan ulang seeder sehingga aset stok kembali Tersedia.
@@ -69,7 +69,6 @@ Lalu tampilkan di panduan: tambahkan id bagian ke `videos` milik menunya di `app
 - Bagian `audit-kendaraan` dan `audit-csa` membuat file Excel contoh lewat `php artisan tinker` (ekspor format audit + baris temuan auditor), jadi tidak ada file .xlsx di repo. Stok contoh CSA (KERTAS THERMAL 80MM, qty 10 di GUDANG PUSAT) dan vendor `CV Sumber Teknik` untuk bagian `vendor-tugas` dibuat oleh seeder.
 - Widget dasbor dan tabel relasi dimuat malas (lazy): gulir sampai elemennya terlihat sebelum screenshot.
 - Bagian `aset-label-qr`, `log-pengajuan`, dan `scan-qr-pengajuan` butuh data dari `isi-aset` dan `pengajuan-*`, jadi letaknya di akhir daftar. `peran` dan `impor-sumo` hanya menunjukkan form tanpa menyimpan.
-- Menu **Pengaturan** (settings hub) tidak direkam: belum ada role yang punya izin `View:SettingsHub`, jadi halamannya 403.
 - Bilah atas punya kotak cari global: untuk mencari di tabel pakai `tableSearch(page)`, bukan `input[type=search]` pertama.
 - Field `live` (mis. Kategori aset) memuat ulang form: tunggu `networkidle` sebelum mengetik di field berikutnya, atau huruf pertama bisa hilang.
 - Video: MP4 H.264 (`-crf 30`), awal yang masih layar putih dipotong. `php artisan serve` tidak melayani Range, jadi halaman Panduan memuat video utuh sekali saat langkah diklik; di Apache/Nginx lompat langsung.
@@ -84,7 +83,7 @@ Lalu tampilkan di panduan: tambahkan id bagian ke `videos` milik menunya di `app
 `demo-video.mjs` merekam video demo utuh dari sudut pandang **pemohon/karyawan**: login lewat **WhatsApp OTP** dan **Email**, Pengajuan Barang → Konfirmasi Penerimaan, Lapor Gangguan → Konfirmasi Selesai. Ada kartu judul, teks keterangan, dan **musik latar instrumental orisinal** dari `music.mjs` (dibuat dari nol, bebas hak cipta). Langkah executor dikerjakan di luar kamera. Hasil: `video-out/demo-pemohon.mp4` (di-ignore git).
 
 - Login WA/Email memakai server tiruan lokal (WA di port 8097, SMTP di port 2526) yang menangkap kode OTP, jadi tidak ada pesan yang benar-benar terkirim. Nomor login akun `pemohon` diisi oleh `GuideCaptureSeeder`.
-- `DEMO=ga` membuat video sisi **Tim GA** (akun `executor`): Dasbor Perlu Tindakan, Proses pengajuan (Diproses → Selesai), Lapor Gangguan (Jadwal Pengerjaan → Selesai + Foto Hasil), pemantauan setelah pemohon konfirmasi. Hasil: `video-out/demo-ga.mp4`.
+- `DEMO=ga` membuat video sisi **Tim GA** (akun `executor` untuk pengajuan, akun `ga` untuk Lapor Gangguan): Dasbor Perlu Tindakan, Proses pengajuan (Diproses → Selesai), Lapor Gangguan (Jadwal Pengerjaan → Selesai + Foto Hasil), pemantauan setelah pemohon konfirmasi. Hasil: `video-out/demo-ga.mp4`.
 - `MUSIC_FILE=lagu.mp3` untuk lagu sendiri (diulang kalau kurang panjang), `MUSIC_VOLUME` (default 0.6).
 - `NARRATION=1` mengganti musik dengan narasi suara `say -v Damayanti` (opsional, kaku).
 
