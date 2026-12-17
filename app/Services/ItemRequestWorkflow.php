@@ -12,6 +12,8 @@ use App\Models\ItemRequestApproval;
 use App\Models\ItemRequestDetail;
 use App\Models\ItemRequestScope;
 use App\Models\ItemRequestType;
+use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -98,6 +100,8 @@ class ItemRequestWorkflow
         if ($type->requires_products && $items->isEmpty()) {
             throw new ItemRequestException('Harap pilih barang yang akan diajukan.');
         }
+
+        $this->assertProductsAllowedForType($type, $items->pluck('product_id')->all());
 
         return DB::transaction(function () use ($actor, $requester, $type, $data, $items): ItemRequest {
             $request = ItemRequest::create([
@@ -278,6 +282,80 @@ class ItemRequestWorkflow
     public function updateAuditNotes(ItemRequest $request, ?string $notes): void
     {
         $request->forceFill(['audit_notes' => $notes])->save();
+    }
+
+    /**
+     * Pastikan semua barang yang dipilih aktif, sesuai kategori tipe pengajuan
+     * (bila tipe terikat/cocok dengan kategori barang), dan tidak mencampur
+     * barang dari kategori berbeda dalam satu pengajuan.
+     *
+     * @param  iterable<int|string>  $productIds
+     */
+    public function assertProductsAllowedForType(
+        ItemRequestType $type,
+        iterable $productIds,
+        ?ItemRequest $existingRequest = null,
+        ?int $ignoreDetailId = null,
+    ): void {
+        $rawIds = collect($productIds)
+            ->filter(fn (mixed $id): bool => filled($id))
+            ->values();
+
+        if ($rawIds->isEmpty()) {
+            return;
+        }
+
+        $ids = $rawIds
+            ->filter(fn (mixed $id): bool => is_numeric($id) && (int) $id > 0)
+            ->map(fn (mixed $id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($ids === [] || $rawIds->contains(fn (mixed $id): bool => ! is_numeric($id) || (int) $id <= 0)) {
+            throw new ItemRequestException('Barang yang dipilih tidak tersedia atau sudah dihapus.');
+        }
+
+        $products = Product::query()->with('category')->whereKey($ids)->get()->keyBy('id');
+
+        if ($products->count() !== count($ids)) {
+            throw new ItemRequestException('Barang yang dipilih tidak tersedia atau sudah dihapus.');
+        }
+
+        $expectedCategoryId = $type->resolvedProductCategoryId();
+
+        if ($expectedCategoryId !== null) {
+            $invalid = $products->filter(fn (Product $product): bool => ! $type->allowsProduct($product));
+
+            if ($invalid->isNotEmpty()) {
+                $expectedCategoryName = ProductCategory::withTrashed()->whereKey($expectedCategoryId)->value('name') ?? $type->name;
+                $names = $invalid->pluck('name')->implode(', ');
+
+                throw new ItemRequestException("Barang {$names} tidak termasuk kategori {$expectedCategoryName} untuk tipe pengajuan {$type->name}.");
+            }
+        }
+
+        $categoryIds = $products
+            ->pluck('product_category_id')
+            ->filter(fn (mixed $id): bool => $id !== null)
+            ->map(fn (mixed $id): int => (int) $id)
+            ->unique();
+
+        if ($existingRequest !== null) {
+            $existingCategoryIds = $existingRequest->details()
+                ->join('products', 'products.id', '=', 'item_request_details.product_id')
+                ->when($ignoreDetailId !== null, fn (Builder $query) => $query->where('item_request_details.id', '!=', $ignoreDetailId))
+                ->whereNotNull('products.product_category_id')
+                ->distinct()
+                ->pluck('products.product_category_id')
+                ->map(fn (mixed $id): int => (int) $id);
+
+            $categoryIds = $categoryIds->concat($existingCategoryIds)->unique();
+        }
+
+        if ($categoryIds->count() > 1) {
+            throw new ItemRequestException('Barang dari kategori berbeda tidak boleh dicampur dalam satu pengajuan.');
+        }
     }
 
     /**

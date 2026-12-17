@@ -8,15 +8,19 @@ use App\Filament\Resources\ItemRequestResource;
 use App\Filament\Resources\ItemRequestResource\Pages\CreateItemRequest;
 use App\Filament\Resources\ItemRequestResource\Pages\ListItemRequests;
 use App\Filament\Resources\ItemRequestResource\Pages\ViewItemRequest;
+use App\Filament\Resources\ItemRequestResource\RelationManagers\DetailsRelationManager;
 use App\Models\Area;
 use App\Models\Division;
 use App\Models\ItemRequest;
+use App\Models\ItemRequestDetail;
 use App\Models\ItemRequestScope;
 use App\Models\ItemRequestType;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\User;
 use App\Services\ItemRequestWorkflow;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
@@ -213,6 +217,160 @@ class ItemRequestResourceTest extends TestCase
         $this->assertTrue($request->isApproved(ApprovalType::Accounting));
         $this->assertSame($staff->id, $request->approvals->firstWhere('approval_type', ApprovalType::Accounting)->approved_by_user_id);
         $this->assertTrue($request->isApproved(ApprovalType::Executor));
+    }
+
+    public function test_create_form_filters_products_by_type_category_and_resets_mismatched_items(): void
+    {
+        $atkCategory = ProductCategory::create(['name' => 'ATK-filter-ui']);
+        $assetCategory = ProductCategory::create(['name' => 'ASSET/NONASSET-filter-ui']);
+
+        $atkType = ItemRequestType::create(['name' => 'ATK-filter-ui', 'requires_products' => true]);
+        $assetType = ItemRequestType::create([
+            'name' => 'ASSET/NONASSET-filter-ui',
+            'product_category_id' => $assetCategory->id,
+            'requires_products' => true,
+        ]);
+
+        $atkProduct = Product::create(['name' => 'Map-filter-ui', 'price' => 3000, 'product_category_id' => $atkCategory->id]);
+        $assetProduct = Product::create(['name' => 'AC-filter-ui', 'price' => 4500000, 'product_category_id' => $assetCategory->id]);
+
+        $requester = $this->userWithRole('requester', ['division_id' => Division::create(['name' => 'TOKO-filter-ui'])->id]);
+        $this->actingAs($requester);
+
+        $component = Livewire::test(CreateItemRequest::class)
+            ->fillForm([
+                'item_request_type_id' => $atkType->id,
+            ])
+            ->assertFormComponentExists('items', function ($repeater) use ($atkProduct, $assetProduct): bool {
+                $child = collect($repeater->getChildSchemas())->first();
+                $select = collect($child?->getFlatComponents() ?? [])
+                    ->first(fn ($field): bool => $field instanceof Select && $field->getName() === 'product_id');
+
+                if (! $select instanceof Select) {
+                    return false;
+                }
+
+                $options = $select->getOptions();
+
+                return array_key_exists($atkProduct->id, $options)
+                    && ! array_key_exists($assetProduct->id, $options);
+            })
+            ->fillForm([
+                'items' => [
+                    ['product_id' => $assetProduct->id, 'qty_request' => 1, 'description' => 'Salah kategori'],
+                ],
+            ])
+            ->call('create')
+            ->assertHasFormErrors();
+
+        $this->assertSame(0, ItemRequest::query()->where('user_id', $requester->id)->count());
+
+        // Pilih barang ATK yang sah, lalu ganti tipe pengajuan ke ASSET/NONASSET: pilihan barang lama direset.
+        $component
+            ->fillForm([
+                'item_request_type_id' => $atkType->id,
+                'items' => [
+                    ['product_id' => $atkProduct->id, 'qty_request' => 2, 'description' => 'ATK valid'],
+                ],
+            ])
+            ->fillForm([
+                'item_request_type_id' => $assetType->id,
+            ]);
+
+        $itemsState = array_values($component->get('data.items') ?? []);
+        $this->assertCount(1, $itemsState);
+        $this->assertNull($itemsState[0]['product_id']);
+
+        $component->assertFormComponentExists('items', function ($repeater) use ($atkProduct, $assetProduct): bool {
+            $child = collect($repeater->getChildSchemas())->first();
+            $select = collect($child?->getFlatComponents() ?? [])
+                ->first(fn ($field): bool => $field instanceof Select && $field->getName() === 'product_id');
+
+            if (! $select instanceof Select) {
+                return false;
+            }
+
+            $options = $select->getOptions();
+
+            return array_key_exists($assetProduct->id, $options)
+                && ! array_key_exists($atkProduct->id, $options);
+        });
+    }
+
+    public function test_details_relation_manager_blocks_category_mixing_but_keeps_legacy_rows_editable(): void
+    {
+        $atkCategory = ProductCategory::create(['name' => 'ATK-rel-ui']);
+        $assetCategory = ProductCategory::create(['name' => 'ASSET-rel-ui']);
+
+        $atkType = ItemRequestType::create([
+            'name' => 'ATK-rel-ui',
+            'product_category_id' => $atkCategory->id,
+            'requires_products' => true,
+        ]);
+
+        $atkProduct = Product::create(['name' => 'Amplop-rel-ui', 'price' => 2000, 'product_category_id' => $atkCategory->id]);
+        $assetProduct = Product::create(['name' => 'Kursi-rel-ui', 'price' => 800000, 'product_category_id' => $assetCategory->id]);
+
+        $requester = $this->userWithRole('requester', ['division_id' => Division::create(['name' => 'TOKO-rel-ui'])->id]);
+
+        $request = app(ItemRequestWorkflow::class)->create($requester, [
+            'item_request_type_id' => $atkType->id,
+            'items' => [['product_id' => $atkProduct->id, 'qty_request' => 1]],
+        ]);
+
+        // Baris legacy sebelum validasi ada (barang kategori ASSET di dalam pengajuan ATK).
+        $legacyDetail = ItemRequestDetail::create([
+            'item_request_id' => $request->id,
+            'product_id' => $assetProduct->id,
+            'qty_request' => 1,
+        ]);
+
+        $this->actingAs($requester);
+
+        Livewire::test(DetailsRelationManager::class, ['ownerRecord' => $request, 'pageClass' => ViewItemRequest::class])
+            ->assertTableActionExists('create')
+            ->mountTableAction('create')
+            ->assertTableActionDataSet([])
+            ->assertFormFieldExists('product_id', function (Select $field) use ($atkProduct, $assetProduct): bool {
+                $options = $field->getOptions();
+
+                return array_key_exists($atkProduct->id, $options)
+                    && ! array_key_exists($assetProduct->id, $options);
+            });
+
+        Livewire::test(DetailsRelationManager::class, ['ownerRecord' => $request, 'pageClass' => ViewItemRequest::class])
+            ->callTableAction('create', data: [
+                'product_id' => $assetProduct->id,
+                'qty_request' => 1,
+            ])
+            ->assertHasTableActionErrors(['product_id']);
+
+        $this->assertSame(2, $request->details()->count());
+
+        // Mengubah keterangan/qty baris legacy tanpa mengganti barang tetap diperbolehkan,
+        // sementara mengganti barang menjadi kategori yang salah tidak boleh.
+        $this->actingAs($this->userWithRole('general_affair', ['access_all_business_entities' => true]));
+
+        Livewire::test(DetailsRelationManager::class, ['ownerRecord' => $request, 'pageClass' => ViewItemRequest::class])
+            ->callTableAction('edit', record: $legacyDetail, data: [
+                'product_id' => $assetProduct->id,
+                'qty_request' => 1,
+                'qty_approved' => 1,
+                'description' => 'Dipertahankan untuk data lama',
+            ])
+            ->assertHasNoTableActionErrors();
+
+        $this->assertSame('Dipertahankan untuk data lama', $legacyDetail->fresh()->description);
+        $this->assertSame(1.0, (float) $legacyDetail->fresh()->qty_approved);
+
+        $atkDetail = $request->details()->where('product_id', $atkProduct->id)->firstOrFail();
+
+        Livewire::test(DetailsRelationManager::class, ['ownerRecord' => $request, 'pageClass' => ViewItemRequest::class])
+            ->callTableAction('edit', record: $atkDetail, data: [
+                'product_id' => $assetProduct->id,
+                'qty_request' => 1,
+            ])
+            ->assertHasTableActionErrors(['product_id']);
     }
 
     private function userWithRole(string $role, array $attributes = []): User

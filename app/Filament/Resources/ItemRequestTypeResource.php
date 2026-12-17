@@ -64,6 +64,13 @@ class ItemRequestTypeResource extends Resource
                     ->searchable()
                     ->preload(),
 
+                Select::make('product_category_id')
+                    ->label('Kategori Barang')
+                    ->helperText('Membatasi pilihan barang pada pengajuan tipe ini agar kategori barang (mis. ASSET/NONASSET dan ATK) tidak tercampur. Bila kosong, otomatis mencocokkan kategori bernama sama.')
+                    ->relationship('productCategory', 'name', modifyQueryUsing: fn (Builder $query): Builder => $query->withoutTrashed()->orderBy('name'))
+                    ->searchable()
+                    ->preload(),
+
                 Toggle::make('requires_attachment')
                     ->label('Wajib lampiran persetujuan atasan')
                     ->helperText('Pemohon harus mengunggah file persetujuan saat membuat pengajuan.'),
@@ -88,6 +95,7 @@ class ItemRequestTypeResource extends Resource
             ->columns([
                 TextColumn::make('name')->label('Tipe')->searchable()->sortable()->weight('bold'),
                 TextColumn::make('picDivision.name')->label('Divisi PIC')->placeholder('-'),
+                TextColumn::make('productCategory.name')->label('Kategori Barang')->placeholder('-')->toggleable(),
                 IconColumn::make('requires_attachment')->label('Lampiran')->boolean(),
                 IconColumn::make('requires_products')->label('Daftar Barang')->boolean(),
                 IconColumn::make('requires_accounting_approval')->label('Accounting')->boolean(),

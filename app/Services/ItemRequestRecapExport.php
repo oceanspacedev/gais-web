@@ -178,13 +178,17 @@ final class ItemRequestRecapExport implements FromArray, ShouldAutoSize, WithHea
             return $this->products;
         }
 
-        $catalog = Product::query()
-            ->with('unitType')
-            ->whereHas('category', fn (Builder $category): Builder => $category
-                ->withoutTrashed()
-                ->whereRaw('LOWER(TRIM(product_categories.name)) = ?', [Str::lower(trim($this->type->name))]))
-            ->orderBy('id')
-            ->get();
+        $categoryId = $this->type->resolvedProductCategoryId();
+
+        $catalog = $categoryId === null
+            ? new Collection
+            : Product::query()
+                ->with('unitType')
+                ->whereHas('category', fn (Builder $category): Builder => $category
+                    ->withoutTrashed()
+                    ->whereKey($categoryId))
+                ->orderBy('id')
+                ->get();
 
         $requestedIds = collect(array_keys($this->totals()))
             ->map(fn (string $key): int => (int) Str::before($key, ':'))

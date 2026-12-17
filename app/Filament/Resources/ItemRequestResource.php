@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Services\ItemRequestWorkflow;
 use App\Support\LegacyUpload;
 use App\Support\RelationSearch;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
@@ -44,6 +45,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Enums\TextSize;
@@ -119,6 +121,27 @@ class ItemRequestResource extends Resource
                             ->helperText('Tipe yang kuota pengajuan terbukanya sudah penuh tidak ditampilkan.')
                             ->required()
                             ->live()
+                            ->afterStateUpdated(function (Get $get, Set $set, mixed $state): void {
+                                $items = $get('items');
+
+                                if (! is_array($items)) {
+                                    return;
+                                }
+
+                                $allowedLookup = array_fill_keys(array_map('intval', array_keys(static::productOptions($state))), true);
+                                $changed = false;
+
+                                foreach ($items as $key => $item) {
+                                    if (is_array($item) && filled($item['product_id'] ?? null) && ! isset($allowedLookup[(int) $item['product_id']])) {
+                                        $items[$key]['product_id'] = null;
+                                        $changed = true;
+                                    }
+                                }
+
+                                if ($changed) {
+                                    $set('items', $items);
+                                }
+                            })
                             ->disabled(fn (string $operation): bool => $operation === 'edit'),
 
                         FileUpload::make('request_file')
@@ -158,7 +181,8 @@ class ItemRequestResource extends Resource
                             ->schema([
                                 Select::make('product_id')
                                     ->label('Barang')
-                                    ->options(fn (): array => Product::query()->with('unitType')->orderBy('name')->get()->mapWithKeys(fn (Product $product): array => [$product->id => $product->label()])->all())
+                                    ->options(fn (Get $get): array => static::productOptions($get('../../item_request_type_id')))
+                                    ->in(fn (Get $get): array => array_keys(static::productOptions($get('../../item_request_type_id'))))
                                     ->searchable()
                                     ->required()
                                     ->columnSpan(2),
@@ -176,6 +200,30 @@ class ItemRequestResource extends Resource
                             ->minItems(1)
                             ->defaultItems(1)
                             ->addActionLabel('Tambah barang')
+                            ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                                $typeId = $get('item_request_type_id');
+
+                                if (blank($typeId) || ! is_array($value)) {
+                                    return;
+                                }
+
+                                $type = ItemRequestType::query()->find($typeId);
+
+                                if (! $type instanceof ItemRequestType) {
+                                    return;
+                                }
+
+                                $productIds = collect($value)
+                                    ->filter(fn (mixed $item): bool => is_array($item) && filled($item['product_id'] ?? null))
+                                    ->pluck('product_id')
+                                    ->all();
+
+                                try {
+                                    app(ItemRequestWorkflow::class)->assertProductsAllowedForType($type, $productIds);
+                                } catch (ItemRequestException $exception) {
+                                    $fail($exception->getMessage());
+                                }
+                            })
                             ->required(fn (Get $get): bool => static::typeRequires($get('item_request_type_id'), 'requires_products'))
                             ->visible(fn (Get $get, string $operation): bool => $operation === 'create' && static::typeRequires($get('item_request_type_id'), 'requires_products')),
 
@@ -526,6 +574,29 @@ class ItemRequestResource extends Resource
         }
 
         return app(ItemRequestWorkflow::class)->availableTypes($requester)->pluck('name', 'id')->all();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function productOptions(mixed $typeId): array
+    {
+        if (blank($typeId)) {
+            return [];
+        }
+
+        $type = ItemRequestType::query()->find($typeId);
+
+        if (! $type instanceof ItemRequestType) {
+            return [];
+        }
+
+        return $type->allowedProductsQuery()
+            ->with('unitType')
+            ->orderBy('name')
+            ->get()
+            ->mapWithKeys(fn (Product $product): array => [$product->id => $product->label()])
+            ->all();
     }
 
     private static function typeRequires(mixed $typeId, string $flag): bool

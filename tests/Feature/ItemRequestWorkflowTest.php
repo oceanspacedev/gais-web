@@ -12,6 +12,7 @@ use App\Models\ItemRequest;
 use App\Models\ItemRequestScope;
 use App\Models\ItemRequestType;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\User;
 use App\Services\ItemRequestWorkflow;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -268,6 +269,107 @@ class ItemRequestWorkflowTest extends TestCase
         $this->workflow->process($gated, $this->staff, ItemRequestExecutorDecision::Processed, 'dibeli');
         $this->assertSame(ItemRequestClientStatus::Processed, $gated->refresh()->client_status);
         $this->assertSame([$free->id], $awaiting());
+    }
+
+    public function test_rejects_mismatched_product_category_for_request_type(): void
+    {
+        $atkCategory = ProductCategory::create(['name' => 'ATK-wf']);
+        $assetCategory = ProductCategory::create(['name' => 'Kategori-Aset-wf']);
+
+        $assetWithProducts = ItemRequestType::create([
+            'name' => 'ASSET/NONASSET-wf',
+            'product_category_id' => $assetCategory->id,
+            'requires_products' => true,
+        ]);
+
+        $atkPaper = Product::create(['name' => 'Kertas-A4-wf', 'price' => 45000, 'product_category_id' => $atkCategory->id]);
+        $atkPen = Product::create(['name' => 'Spidol-wf', 'price' => 5000, 'product_category_id' => $atkCategory->id]);
+        $assetLaptop = Product::create(['name' => 'Laptop-wf', 'price' => 12000000, 'product_category_id' => $assetCategory->id]);
+        $uncategorized = Product::create(['name' => 'Tanpa-Kategori-wf', 'price' => 1000]);
+
+        // Tipe ATK-wf cocok otomatis dengan kategori ATK-wf (by name): tolak ASSET dan barang tanpa kategori.
+        foreach ([$assetLaptop, $uncategorized] as $wrongProduct) {
+            try {
+                $this->workflow->create($this->requester, [
+                    'item_request_type_id' => $this->atk->id,
+                    'items' => [['product_id' => $wrongProduct->id, 'qty_request' => 1]],
+                ]);
+                $this->fail('Barang di luar kategori ATK-wf seharusnya ditolak.');
+            } catch (ItemRequestException $exception) {
+                $this->assertStringContainsString('tidak termasuk kategori ATK-wf', $exception->getMessage());
+            }
+        }
+
+        // Tipe ASSET/NONASSET-wf terikat lewat product_category_id: tolak barang ATK.
+        try {
+            $this->workflow->create($this->requester, [
+                'item_request_type_id' => $assetWithProducts->id,
+                'items' => [['product_id' => $atkPaper->id, 'qty_request' => 1]],
+            ]);
+            $this->fail('Barang ATK di pengajuan ASSET/NONASSET seharusnya ditolak.');
+        } catch (ItemRequestException $exception) {
+            $this->assertStringContainsString('tidak termasuk kategori Kategori-Aset-wf', $exception->getMessage());
+        }
+
+        // Banyak barang dari kategori yang sama tetap diterima.
+        $created = $this->workflow->create($this->requester, [
+            'item_request_type_id' => $this->atk->id,
+            'items' => [
+                ['product_id' => $atkPaper->id, 'qty_request' => 2],
+                ['product_id' => $atkPen->id, 'qty_request' => 3],
+            ],
+        ]);
+        $this->assertCount(2, $created->details);
+    }
+
+    public function test_rejects_mixing_product_categories_in_one_request(): void
+    {
+        $atkCategory = ProductCategory::create(['name' => 'ATK-mix-wf']);
+        $assetCategory = ProductCategory::create(['name' => 'ASSET-mix-wf']);
+        $atkProduct = Product::create(['name' => 'Binder-mix-wf', 'price' => 3000, 'product_category_id' => $atkCategory->id]);
+        $assetProduct = Product::create(['name' => 'Printer-mix-wf', 'price' => 2500000, 'product_category_id' => $assetCategory->id]);
+
+        // Tipe terkait kategori: campuran ATK + ASSET dalam satu pengajuan ditolak.
+        try {
+            $this->workflow->create($this->requester, [
+                'item_request_type_id' => $this->atk->id,
+                'items' => [
+                    ['product_id' => $atkProduct->id, 'qty_request' => 1],
+                    ['product_id' => $assetProduct->id, 'qty_request' => 1],
+                ],
+            ]);
+            $this->fail('Pengajuan campuran kategori berbeda seharusnya ditolak.');
+        } catch (ItemRequestException $exception) {
+            $this->assertStringContainsString('kategori berbeda tidak boleh dicampur', $exception->getMessage());
+        }
+
+        // Tipe kustom tanpa ikatan kategori juga menolak campuran ATK dan ASSET dalam satu pengajuan.
+        $customType = ItemRequestType::create(['name' => 'KUSTOM-mix-wf', 'requires_products' => true]);
+
+        try {
+            $this->workflow->create($this->requester, [
+                'item_request_type_id' => $customType->id,
+                'items' => [
+                    ['product_id' => $atkProduct->id, 'qty_request' => 1],
+                    ['product_id' => $assetProduct->id, 'qty_request' => 1],
+                ],
+            ]);
+            $this->fail('Tipe kustom tidak boleh mencampur kategori berbeda.');
+        } catch (ItemRequestException $exception) {
+            $this->assertStringContainsString('kategori berbeda tidak boleh dicampur', $exception->getMessage());
+        }
+
+        $existing = $this->workflow->create($this->requester, [
+            'item_request_type_id' => $customType->id,
+            'items' => [['product_id' => $atkProduct->id, 'qty_request' => 1]],
+        ]);
+
+        try {
+            $this->workflow->assertProductsAllowedForType($customType, [$assetProduct->id], existingRequest: $existing);
+            $this->fail('Penambahan barang kategori lain ke pengajuan yang sudah ada seharusnya ditolak.');
+        } catch (ItemRequestException $exception) {
+            $this->assertStringContainsString('kategori berbeda tidak boleh dicampur', $exception->getMessage());
+        }
     }
 
     private function createAtk(): ItemRequest

@@ -12,6 +12,7 @@ use App\Models\ItemRequest;
 use App\Models\ItemRequestScope;
 use App\Models\ItemRequestType;
 use App\Models\Product;
+use App\Models\ProductCategory;
 use App\Models\User;
 use App\Services\ItemRequestWorkflow;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -66,10 +67,11 @@ class WarehouseBackupApproverTest extends TestCase
         $staff = User::factory()->create();
         $staff->assignRole(Role::findByName('general_affair', 'web'));
 
+        $atkCategory = ProductCategory::query()->firstOrCreate(['name' => 'ATK']);
         $workflow = app(ItemRequestWorkflow::class);
         $request = $workflow->create($requester, [
             'item_request_type_id' => $atk->id,
-            'items' => [['product_id' => Product::create(['name' => 'Kertas-gudang-uji', 'price' => 1000])->id, 'qty_request' => 1]],
+            'items' => [['product_id' => Product::create(['name' => 'Kertas-gudang-uji', 'price' => 1000, 'product_category_id' => $atkCategory->id])->id, 'qty_request' => 1]],
         ]);
 
         $this->assertTrue($workflow->requiresManagerApproval($request));
@@ -132,11 +134,12 @@ class WarehouseBackupApproverTest extends TestCase
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         // ATK dari gudang TOP milik badan usaha lain.
+        $atkCategory = ProductCategory::query()->firstOrCreate(['name' => 'ATK']);
         $store = Division::create(['name' => 'GUDANG-top-uji', 'area_id' => $top->id]);
         $requester = User::factory()->create(['division_id' => $store->id, 'business_entity_id' => $otherEntity->id]);
         $request = app(ItemRequestWorkflow::class)->create($requester, [
             'item_request_type_id' => $atk->id,
-            'items' => [['product_id' => Product::create(['name' => 'Map-gudang-uji', 'price' => 1000])->id, 'qty_request' => 1]],
+            'items' => [['product_id' => Product::create(['name' => 'Map-gudang-uji', 'price' => 1000, 'product_category_id' => $atkCategory->id])->id, 'qty_request' => 1]],
         ]);
 
         $this->assertTrue($dian->can('view', $request->refresh()));
