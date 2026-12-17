@@ -3,6 +3,7 @@
 namespace App\Services\Sumo\Concerns;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Area, divisi, dan master (barang, tipe pengajuan, jenis gangguan, master
@@ -100,6 +101,16 @@ trait ImportsMasterData
     private function importItemRequestTypes(): void
     {
         $flags = config('sumo-import.type_flags', []);
+        $categoriesByName = [];
+
+        foreach (DB::table('product_categories')->whereNull('deleted_at')->orderBy('id')->get(['id', 'name']) as $category) {
+            $key = Str::lower(trim((string) $category->name));
+
+            if ($key !== '' && ! isset($categoriesByName[$key])) {
+                $categoriesByName[$key] = (int) $category->id;
+            }
+        }
+
         $rows = [];
 
         foreach ($this->source('request_type')->orderBy('id')->get() as $type) {
@@ -110,6 +121,7 @@ trait ImportsMasterData
                 'id' => (int) $type->id,
                 'name' => $name,
                 'pic_division_id' => $this->idOrNull('divisions', $type->pic_division_id ?? null),
+                'product_category_id' => $categoriesByName[Str::lower(trim($name))] ?? null,
                 'requires_attachment' => (bool) ($flag['requires_attachment'] ?? false),
                 'requires_products' => (bool) ($flag['requires_products'] ?? false),
                 'requires_accounting_approval' => (bool) ($flag['requires_accounting_approval'] ?? false),
@@ -117,7 +129,7 @@ trait ImportsMasterData
             ] + $this->timestamps($type);
         }
 
-        $this->upsert('item_request_types', $rows, ['name', 'pic_division_id', 'requires_attachment', 'requires_products', 'requires_accounting_approval', 'updated_at', 'deleted_at'], 'item_request_types');
+        $this->upsert('item_request_types', $rows, ['name', 'pic_division_id', 'product_category_id', 'requires_attachment', 'requires_products', 'requires_accounting_approval', 'updated_at', 'deleted_at'], 'item_request_types');
     }
 
     private function importItemRequestSettings(): void

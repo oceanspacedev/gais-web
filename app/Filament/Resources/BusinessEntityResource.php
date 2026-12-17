@@ -283,7 +283,7 @@ class BusinessEntityResource extends Resource
                     ->toggle()
                     ->query(fn (Builder $query): Builder => $query->letterheadIncomplete()),
             ])
-            ->actions([
+            ->recordActions([
                 RestoreAction::make(),
                 Action::make('previewLetterhead')
                     ->label('Pratinjau Kop')
@@ -300,7 +300,7 @@ class BusinessEntityResource extends Resource
                     ->disabled(fn (BusinessEntity $record): bool => $record->outlets()->exists())
                     ->tooltip(fn (BusinessEntity $record): ?string => $record->outlets()->exists() ? 'Masih menjadi PT pemilik outlet lain.' : null),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),

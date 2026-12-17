@@ -36,7 +36,6 @@ use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Component;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -113,7 +112,7 @@ class AssetResource extends Resource
         $viewer = auth()->user();
 
         if ($viewer instanceof User && $viewer->hasUnrestrictedBusinessEntityAccess()) {
-            return Cache::remember('user_options', 300, fn () => User::orderBy('name')->pluck('name', 'id'))->all();
+            return Cache::remember('user_options', 300, fn () => User::orderBy('name')->pluck('name', 'id')->all());
         }
 
         return User::query()
@@ -336,7 +335,7 @@ class AssetResource extends Resource
                         ->helperText('Tanggal insiden NBH (terjaga, tidak diubah saat penyelesaian perbaikan).'),
                     Select::make('nbh_responsible_user_id')
                         ->label('Penanggung Jawab')
-                        ->options(fn () => Cache::remember('user_options', 300, fn () => User::orderBy('name')->pluck('name', 'id')))
+                        ->options(fn () => Cache::remember('user_options', 300, fn () => User::orderBy('name')->pluck('name', 'id')->all()))
                         ->default(fn () => auth()->id())
                         ->searchable()
                         ->required(),
@@ -592,7 +591,7 @@ class AssetResource extends Resource
 
                                 Select::make('brand_id')
                                     ->translateLabel()
-                                    ->options(fn () => Cache::remember('brand_options', 300, fn () => Brand::orderBy('name')->pluck('name', 'id')))
+                                    ->options(fn () => Cache::remember('brand_options', 300, fn () => Brand::orderBy('name')->pluck('name', 'id')->all()))
                                     ->searchable()
                                     ->required()
                                     ->createOptionForm([
@@ -753,9 +752,9 @@ class AssetResource extends Resource
                                     ->columnSpan(2)
                                     ->visible(fn (callable $get) => self::attributeUsesType($get('custom_attribute_id'), CustomAssetAttribute::TYPE_DOCUMENT_EXPIRY)),
 
-                                Placeholder::make('document_status')
+                                TextEntry::make('document_status')
                                     ->label('Status Pengingat')
-                                    ->content(fn (callable $get): string => self::documentStatusFromForm($get))
+                                    ->state(fn (callable $get): string => self::documentStatusFromForm($get))
                                     ->columnSpan(2)
                                     ->visible(fn (callable $get) => self::attributeUsesType($get('custom_attribute_id'), CustomAssetAttribute::TYPE_DOCUMENT_EXPIRY)),
                             ])
@@ -835,7 +834,7 @@ class AssetResource extends Resource
                                     ->visible(fn (callable $get) => in_array($get('condition_status'), AssetCondition::incidentValues(), true) || $get('nbh_status') !== NbhStatus::None->value),
                                 Select::make('nbh_responsible_user_id')
                                     ->label('Penanggung Jawab')
-                                    ->options(fn () => Cache::remember('user_options', 300, fn () => User::orderBy('name')->pluck('name', 'id')))
+                                    ->options(fn () => Cache::remember('user_options', 300, fn () => User::orderBy('name')->pluck('name', 'id')->all()))
                                     ->searchable()
                                     ->hintIcon('heroicon-o-information-circle', tooltip: 'Pihak yang bertanggung jawab atas NBH.')
                                     ->columnSpan(1)
@@ -945,7 +944,7 @@ class AssetResource extends Resource
                             // Selebar baris: tombol + membuat pilihan terlalu sempit kalau dibagi dua.
                             Select::make('asset_location_id')
                                 ->translateLabel()
-                                ->options(fn () => Cache::remember('asset_location_options', 300, fn () => AssetLocation::orderBy('name')->pluck('name', 'id')))
+                                ->options(fn () => Cache::remember('asset_location_options', 300, fn () => AssetLocation::orderBy('name')->pluck('name', 'id')->all()))
                                 ->searchable()
                                 ->columnSpanFull()
                                 ->createOptionForm([
@@ -1140,7 +1139,7 @@ class AssetResource extends Resource
             ->filtersTriggerAction(fn (Action $action) => $action
                 ->label('Filter Audit')
                 ->slideOver())
-            ->actions([
+            ->recordActions([
                 RestoreAction::make(),
                 Action::make('completeRepair')
                     ->label('Selesaikan Perbaikan')
@@ -1149,7 +1148,7 @@ class AssetResource extends Resource
                     ->visible(fn (Asset $record): bool => (auth()->user()?->can('manageCondition', Asset::class) ?? false)
                         && $record->condition_status === AssetCondition::Damaged
                         && $record->nbh_status === NbhStatus::Pending)
-                    ->form(self::repairCompletionFormSchema())
+                    ->schema(self::repairCompletionFormSchema())
                     ->slideOver()
                     ->modalWidth('md')
                     ->action(function (Asset $record, array $data): void {
@@ -1170,7 +1169,7 @@ class AssetResource extends Resource
                         ->modalWidth('lg')
                         ->modalHeading(fn (Asset $record): string => 'Perbarui Dokumen: '.$record->name)
                         ->modalSubmitActionLabel('Simpan Pembaruan')
-                        ->form(fn (Asset $record): array => self::attributeDocumentUpdateFormSchema($record))
+                        ->schema(fn (Asset $record): array => self::attributeDocumentUpdateFormSchema($record))
                         ->action(function (Asset $record, array $data): void {
                             self::handleAttributeDocumentUpdate($record, $data);
                         }),
@@ -1180,7 +1179,7 @@ class AssetResource extends Resource
                     DeleteAction::make(),
                 ]),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),

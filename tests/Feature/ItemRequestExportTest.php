@@ -17,6 +17,7 @@ use App\Models\User;
 use App\Services\ItemRequestMasterQrExport;
 use App\Services\ItemRequestRecapExport;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
@@ -253,6 +254,66 @@ class ItemRequestExportTest extends TestCase
         Livewire::test(ListItemRequests::class)
             ->callAction('exportRecap', ['area_id' => null, 'item_request_type_id' => null])
             ->assertHasActionErrors(['area_id' => 'required', 'item_request_type_id' => 'required']);
+    }
+
+    public function test_recap_only_offers_areas_that_still_have_divisions(): void
+    {
+        $empty = Area::create(['name' => 'KOSONG-rekap']);
+        $closed = Area::create(['name' => 'TUTUP-rekap']);
+        Division::create(['name' => 'Tutup-rekap', 'area_id' => $closed->id])->delete();
+        $this->actingAs($this->viewer);
+
+        Livewire::test(ListItemRequests::class)
+            ->mountAction('exportRecap')
+            ->assertFormFieldExists('area_id', function (Select $field) use ($empty, $closed): bool {
+                $options = $field->getOptions();
+
+                return array_key_exists($this->area->id, $options)
+                    && ! array_key_exists($empty->id, $options)
+                    && ! array_key_exists($closed->id, $options);
+            });
+
+        Livewire::test(ListItemRequests::class)
+            ->callAction('exportRecap', [
+                'area_id' => $empty->id,
+                'item_request_type_id' => $this->type->id,
+                'status' => ItemRequestRecapStatus::NotCancelled->value,
+                'from' => now()->startOfMonth()->toDateString(),
+                'until' => now()->endOfMonth()->toDateString(),
+            ])
+            ->assertHasActionErrors(['area_id'])
+            ->assertNoFileDownloaded();
+    }
+
+    public function test_recap_uses_explicit_product_category_link_when_type_name_differs(): void
+    {
+        $inventaris = ProductCategory::create(['name' => 'INVENTARIS-rekap']);
+        $asset = Product::create(['name' => 'Lemari-rekap', 'price' => 900000, 'product_category_id' => $inventaris->id]);
+        $linkedType = ItemRequestType::create([
+            'name' => 'ASSET/NONASSET-rekap',
+            'product_category_id' => $inventaris->id,
+        ]);
+
+        $request = ItemRequest::create([
+            'user_id' => $this->alice->id,
+            'item_request_type_id' => $linkedType->id,
+            'requested_at' => now(),
+        ]);
+        $request->details()->create(['product_id' => $asset->id, 'qty_request' => 2]);
+
+        $export = new ItemRequestRecapExport(
+            $this->viewer,
+            $this->area,
+            $linkedType,
+            now()->startOfMonth(),
+            now()->endOfMonth(),
+        );
+
+        $this->assertSame([
+            ['Lemari-rekap', null, 900000, 2, null, 2, 1800000],
+            [ItemRequestRecapExport::TOTAL_ITEMS_LABEL, null, null, 2, null, 2, null],
+            [ItemRequestRecapExport::TOTAL_COST_LABEL, null, null, 1800000, null, null, 1800000],
+        ], $export->array());
     }
 
     /**

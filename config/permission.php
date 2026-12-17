@@ -1,5 +1,6 @@
 <?php
 
+use Spatie\Permission\DefaultTeamResolver;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -113,6 +114,8 @@ return [
      */
     'register_octane_reset_listener' => false,
 
+    'events_enabled' => false,
+
     /*
      * Teams Feature.
      * When set to true the package implements teams using the 'team_foreign_key'.
@@ -124,6 +127,8 @@ return [
      */
 
     'teams' => false,
+
+    'team_resolver' => DefaultTeamResolver::class,
 
     /*
      * Passport Client Credentials Grant

@@ -49,7 +49,7 @@ trait HasExcelImportAction
 
         $this->icon('heroicon-o-arrow-down-tray')
             ->color('warning')
-            ->form(fn () => $this->getDefaultForm())
+            ->schema(fn () => $this->getDefaultForm())
             ->modalIcon('heroicon-o-arrow-down-tray')
             ->color('success')
             ->modalWidth('md')

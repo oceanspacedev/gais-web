@@ -80,9 +80,10 @@ class ListItemRequests extends ListRecords
             ->modalWidth('lg')
             ->modalSubmitActionLabel('Unduh')
             ->schema([
+                // Area tanpa divisi aktif selalu menghasilkan rekap kosong, jadi tidak ditawarkan.
                 Select::make('area_id')
                     ->label('Area')
-                    ->options(fn (): array => Area::query()->orderBy('name')->pluck('name', 'id')->all())
+                    ->options(fn (): array => Area::query()->whereHas('divisions')->orderBy('name')->pluck('name', 'id')->all())
                     ->searchable()
                     ->required(),
                 Select::make('item_request_type_id')

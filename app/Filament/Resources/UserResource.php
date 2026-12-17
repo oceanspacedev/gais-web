@@ -309,7 +309,7 @@ class UserResource extends Resource
             ->persistSearchInSession()
             ->persistSortInSession()
             ->columnToggleFormColumns(2)
-            ->actions([
+            ->recordActions([
                 Impersonate::make()
                     ->requiresConfirmation()
                     ->modalHeading(fn (User $record): string => __('filament-impersonate::action.modal_heading', ['name' => filament()->getUserName($record)]))
@@ -319,7 +319,7 @@ class UserResource extends Resource
                     ->backTo(fn (): string => static::getUrl('index')),
                 EditAction::make(),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     // Talenta hanya tahu organisasi (mis. RETAIL STORE), bukan tokonya:
                     // karyawan satu toko dipilih lalu ditempatkan sekaligus.

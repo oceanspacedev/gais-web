@@ -364,7 +364,7 @@ class AssetTransferResource extends Resource
             ->persistSearchInSession()
             ->persistSortInSession()
             ->columnToggleFormColumns(2)
-            ->actions([
+            ->recordActions([
                 RestoreAction::make(),
                 Action::make('download')
                     ->label('Template')
@@ -394,7 +394,7 @@ class AssetTransferResource extends Resource
                 EditAction::make(),
                 DeleteAction::make(),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),

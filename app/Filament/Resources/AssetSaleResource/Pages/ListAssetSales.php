@@ -12,8 +12,8 @@ use App\Models\AssetSale;
 use App\Support\ExcelImport\ExcelImportAction;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Utilities\Get;
@@ -49,7 +49,7 @@ class ListAssetSales extends ListRecords
                 ->modalSubmitActionLabel('Catat Penjualan')
                 ->slideOver()
                 ->modalWidth('md')
-                ->form([
+                ->schema([
                     Select::make('asset_id')
                         ->label('Aset')
                         ->options(fn (): array => AssetSaleResource::sellableAssetOptions())
@@ -63,9 +63,9 @@ class ListAssetSales extends ListRecords
                         ->required()
                         ->live()
                         ->helperText('Aset Tersedia atau Digunakan di badan usaha yang bisa Anda akses. Pemegang aset tidak berubah.'),
-                    Placeholder::make('owner')
+                    TextEntry::make('owner')
                         ->label('Pemilik Saat Ini')
-                        ->content(fn (Get $get): string => static::sellableAsset($get('asset_id'))?->businessEntity?->name ?? '-'),
+                        ->state(fn (Get $get): string => static::sellableAsset($get('asset_id'))?->businessEntity?->name ?? '-'),
                     AssetSaleResource::buyerSelect(fn (Get $get): mixed => static::sellableAsset($get('asset_id'))?->business_entity_id),
                     ...AssetSaleResource::saleDetailFields(),
                 ])

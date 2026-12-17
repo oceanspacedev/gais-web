@@ -339,11 +339,11 @@ class VehicleChecksheetResource extends Resource
             ->persistSearchInSession()
             ->persistSortInSession()
             ->columnToggleFormColumns(2)
-            ->actions([
+            ->recordActions([
                 RestoreAction::make(),
                 EditAction::make(),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),
@@ -401,18 +401,25 @@ class VehicleChecksheetResource extends Resource
 
         // Cari record dengan nomor terbesar untuk tahun ini
         // Termasuk checksheet di Sampah supaya nomor referensi tidak terpakai ulang.
-        $latestRecord = VehicleChecksheet::withTrashed()->whereYear('created_at', $year)
-            ->orderByRaw('CAST(SUBSTRING_INDEX(reference_number, "-", -1) AS UNSIGNED) DESC')
-            ->first();
+        $query = VehicleChecksheet::withTrashed()->whereYear('created_at', $year);
 
-        if ($latestRecord) {
-            // Ambil nomor urut terakhir dan tambahkan 1
-            $lastNumber = (int) Str::afterLast($latestRecord->reference_number, '-');
-            $newNumber = str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT);
+        if (in_array($query->getConnection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+            $latestRecord = $query
+                ->orderByRaw('CAST(SUBSTRING_INDEX(reference_number, "-", -1) AS UNSIGNED) DESC')
+                ->first();
+
+            $lastNumber = $latestRecord
+                ? (int) Str::afterLast($latestRecord->reference_number, '-')
+                : null;
         } else {
-            // Jika belum ada record untuk tahun ini, mulai dari 001
-            $newNumber = '001';
+            $lastNumber = $query->pluck('reference_number')
+                ->map(fn (?string $ref): int => (int) Str::afterLast((string) $ref, '-'))
+                ->max();
         }
+
+        $newNumber = $lastNumber !== null
+            ? str_pad((string) ($lastNumber + 1), 3, '0', STR_PAD_LEFT)
+            : '001';
 
         // Format akhir menjadi GA-{tahun}-{nomor urut tiga digit}
         return "GA-{$year}-{$newNumber}";

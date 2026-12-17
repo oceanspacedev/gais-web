@@ -19,7 +19,7 @@ use App\Services\AssetQrService;
 use Carbon\Carbon;
 use Filament\Actions;
 use Filament\Forms;
-use Filament\Forms\Components\Placeholder;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Database\Eloquent\Builder;
@@ -59,7 +59,7 @@ class ViewAsset extends ViewRecord
                     ->modalWidth('lg')
                     ->modalHeading(fn (): string => 'Perbarui Dokumen: '.$this->record->name)
                     ->modalSubmitActionLabel('Simpan Pembaruan')
-                    ->form(fn (): array => AssetResource::attributeDocumentUpdateFormSchema($this->record))
+                    ->schema(fn (): array => AssetResource::attributeDocumentUpdateFormSchema($this->record))
                     ->action(function (array $data): void {
                         AssetResource::handleAttributeDocumentUpdate($this->record, $data);
                         $this->record->refresh();
@@ -77,7 +77,7 @@ class ViewAsset extends ViewRecord
                     ->modalHeading(fn (): string => 'Jual ke Badan Usaha Lain: '.$this->record->name)
                     ->modalDescription('Kepemilikan aset langsung berpindah ke badan usaha pembeli. Aset stok masuk stok pembeli; aset yang sedang dipegang tetap di pemegangnya. Riwayatnya tercatat di menu Penjualan Aset.')
                     ->modalSubmitActionLabel('Catat Penjualan')
-                    ->form(fn (): array => AssetSaleResource::sellFormSchema($this->record))
+                    ->schema(fn (): array => AssetSaleResource::sellFormSchema($this->record))
                     ->action(function (array $data): void {
                         $sale = AssetSaleResource::recordSale($this->record, $data);
                         $this->record->refresh();
@@ -96,7 +96,7 @@ class ViewAsset extends ViewRecord
                         && $record->condition_status !== AssetCondition::Sold)
                     ->modalHeading('Lengkapi audit penjualan aset')
                     ->modalDescription('Isi data tujuan penjualan, nilai transaksi, dan dokumen pendukung sebelum status diubah menjadi "Dijual".')
-                    ->form($this->getSaleFormSchema())
+                    ->schema($this->getSaleFormSchema())
                     ->action(function (array $data): void {
                         /** @var Asset $asset */
                         $asset = $this->record;
@@ -114,7 +114,7 @@ class ViewAsset extends ViewRecord
                     ->color('warning')
                     ->visible(fn (Asset $record): bool => (auth()->user()?->can('manageCondition', Asset::class) ?? false)
                         && ! in_array($record->condition_status, [AssetCondition::Damaged, AssetCondition::Sold], true))
-                    ->form($this->getIncidentFormSchema())
+                    ->schema($this->getIncidentFormSchema())
                     ->action(function (array $data): void {
                         /** @var Asset $asset */
                         $asset = $this->record;
@@ -132,7 +132,7 @@ class ViewAsset extends ViewRecord
                     ->color('danger')
                     ->visible(fn (Asset $record): bool => (auth()->user()?->can('manageCondition', Asset::class) ?? false)
                         && ! in_array($record->condition_status, [AssetCondition::Lost, AssetCondition::Sold], true))
-                    ->form($this->getIncidentFormSchema())
+                    ->schema($this->getIncidentFormSchema())
                     ->action(function (array $data): void {
                         /** @var Asset $asset */
                         $asset = $this->record;
@@ -151,7 +151,7 @@ class ViewAsset extends ViewRecord
                     ->visible(fn (Asset $record): bool => (auth()->user()?->can('manageCondition', Asset::class) ?? false)
                         && $record->condition_status === AssetCondition::Damaged
                         && $record->nbh_status === NbhStatus::Pending)
-                    ->form(AssetResource::repairCompletionFormSchema())
+                    ->schema(AssetResource::repairCompletionFormSchema())
                     ->slideOver()
                     ->modalWidth('md')
                     ->action(function (array $data): void {
@@ -207,7 +207,7 @@ class ViewAsset extends ViewRecord
                     ->modalDescription('Pindahkan semua relasi dari aset sumber ke aset ini, lalu hapus aset sumber.')
                     ->modalSubmitActionLabel('Gabungkan')
                     ->modalWidth('xl')
-                    ->form([
+                    ->schema([
                         Forms\Components\Select::make('source_asset_id')
                             ->label('Aset Sumber (Duplikat)')
                             ->searchable()
@@ -229,9 +229,9 @@ class ViewAsset extends ViewRecord
                                     $set('transfer_details_to_move', []);
                                 }
                             }),
-                        Placeholder::make('source_preview')
+                        TextEntry::make('source_preview')
                             ->label('Ringkasan Aset Sumber')
-                            ->content(function (callable $get): string {
+                            ->state(function (callable $get): string {
                                 $sourceId = $get('source_asset_id');
                                 if (! $sourceId) {
                                     return 'Pilih aset sumber untuk melihat ringkasan.';
@@ -288,9 +288,9 @@ class ViewAsset extends ViewRecord
                             ->columns(1)
                             ->visible(fn (callable $get): bool => filled($get('source_asset_id'))
                                 && $this->liveTransferDetails($get('source_asset_id'))->exists()),
-                        Placeholder::make('target_conflicts_preview')
+                        TextEntry::make('target_conflicts_preview')
                             ->label('Transfer Aset Target yang Akan Dihapus (Konflik)')
-                            ->content(function (callable $get): string {
+                            ->state(function (callable $get): string {
                                 $sourceId = $get('source_asset_id');
                                 if (! $sourceId) {
                                     return '';

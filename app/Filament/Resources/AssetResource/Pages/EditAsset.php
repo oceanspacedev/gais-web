@@ -19,9 +19,9 @@ class EditAsset extends EditRecord
                 ->color('warning')
                 ->visible(fn (): bool => AssetResource::hasDocumentExpiryAttributes($this->record))
                 ->modalWidth('lg')
-                ->modalHeading(fn (): string => 'Perbarui Dokumen: ' . $this->record->name)
+                ->modalHeading(fn (): string => 'Perbarui Dokumen: '.$this->record->name)
                 ->modalSubmitActionLabel('Simpan Pembaruan')
-                ->form(fn (): array => AssetResource::attributeDocumentUpdateFormSchema($this->record))
+                ->schema(fn (): array => AssetResource::attributeDocumentUpdateFormSchema($this->record))
                 ->action(function (array $data): void {
                     AssetResource::handleAttributeDocumentUpdate($this->record, $data);
                     $this->record->refresh();

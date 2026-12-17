@@ -23,7 +23,6 @@ use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -96,9 +95,9 @@ class AssetSaleResource extends Resource
         return $form
             ->columns(1)
             ->schema([
-                Placeholder::make('summary')
+                TextEntry::make('summary')
                     ->label('Penjualan')
-                    ->content(fn (?AssetSale $record): string => $record ? static::summary($record) : '-')
+                    ->state(fn (?AssetSale $record): string => $record ? static::summary($record) : '-')
                     ->columnSpanFull(),
                 ...static::saleDetailFields(),
             ]);
@@ -122,9 +121,9 @@ class AssetSaleResource extends Resource
     public static function sellFormSchema(Asset $asset): array
     {
         return [
-            Placeholder::make('owner')
+            TextEntry::make('owner')
                 ->label('Pemilik Saat Ini')
-                ->content(fn (): string => $asset->businessEntity?->name ?? '-'),
+                ->state(fn (): string => $asset->businessEntity?->name ?? '-'),
             static::buyerSelect(fn (): mixed => $asset->business_entity_id),
             ...static::saleDetailFields(),
         ];
@@ -375,7 +374,7 @@ class AssetSaleResource extends Resource
                         return $indicators;
                     }),
             ])
-            ->actions([
+            ->recordActions([
                 RestoreAction::make(),
                 ViewAction::make(),
                 EditAction::make()
@@ -384,7 +383,7 @@ class AssetSaleResource extends Resource
                 DeleteAction::make()
                     ->modalDescription('Riwayat ini masuk Sampah dan bisa dipulihkan. Kepemilikan aset tidak dibalik otomatis; perbaiki badan usaha aset lewat form aset bila perlu.'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),
