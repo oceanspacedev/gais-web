@@ -409,7 +409,7 @@ class AssetServiceResource extends Resource
                         'vendor' => 'Eksternal (Vendor)',
                     ]),
             ])
-            ->actions([
+            ->recordActions([
                 RestoreAction::make(),
                 Action::make('completeService')
                     ->label('Selesaikan')
@@ -440,7 +440,7 @@ class AssetServiceResource extends Resource
                         'notes' => $record->notes,
                         'items' => $record->items->toArray(),
                     ]))
-                    ->form([
+                    ->schema([
                         Grid::make(['default' => 1, 'md' => 2])
                             ->schema([
                                 DatePicker::make('completion_date')
@@ -571,7 +571,7 @@ class AssetServiceResource extends Resource
                     DeleteAction::make(),
                 ]),
             ], position: RecordActionsPosition::BeforeColumns)
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),

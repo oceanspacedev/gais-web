@@ -287,7 +287,7 @@ class SecurityChecksheetResource extends Resource
                 TrashedFilter::make(),
                 Filter::make('report_date')
                     ->label('Tanggal')
-                    ->schema([
+                    ->form([
                         DatePicker::make('from')->label('Dari Tanggal'),
                         DatePicker::make('until')->label('Sampai Tanggal'),
                     ])
@@ -326,7 +326,7 @@ class SecurityChecksheetResource extends Resource
                     ->preload()
                     ->visible(fn (): bool => auth()->user()?->can('viewAll', SecurityChecksheet::class) ?? false),
             ])
-            ->actions([
+            ->recordActions([
                 RestoreAction::make(),
                 ActionGroup::make([
                     ViewAction::make(),
@@ -337,7 +337,7 @@ class SecurityChecksheetResource extends Resource
                     ->size('sm')
                     ->color('gray'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),

@@ -156,7 +156,7 @@ class AssetReconciliationResource extends Resource
                     AssetReconciliation::STATUS_FAILED => self::statusLabel(AssetReconciliation::STATUS_FAILED),
                 ]),
             ])
-            ->actions([
+            ->recordActions([
                 ViewAction::make()->label('Buka Laporan'),
             ])
             ->emptyStateHeading('Belum ada batch audit')

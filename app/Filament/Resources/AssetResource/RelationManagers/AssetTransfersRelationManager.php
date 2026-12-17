@@ -75,7 +75,7 @@ class AssetTransfersRelationManager extends RelationManager
                     ->icon('heroicon-o-plus') // Ikon untuk tombol
                     ->color('success'),
             ])
-            ->actions([
+            ->recordActions([
                 Action::make('removeTransferDetail')
                     ->label('Hapus')
                     ->icon('heroicon-o-trash')
@@ -87,7 +87,7 @@ class AssetTransfersRelationManager extends RelationManager
                     ->modalSubmitActionLabel('Ya, Hapus')
                     ->action(fn ($record) => $record->delete()),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                 ]),

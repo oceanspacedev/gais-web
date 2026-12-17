@@ -301,7 +301,7 @@ class ItemRequestResource extends Resource
                     ->toggle()
                     ->query(fn (Builder $query): Builder => $workflow->scopeAwaitingExecutor($query, auth()->user())),
                 Filter::make('requested_at')
-                    ->schema([
+                    ->form([
                         DatePicker::make('from')->label('Dari tanggal')->native(false),
                         DatePicker::make('until')->label('Sampai tanggal')->native(false),
                     ])
@@ -368,7 +368,7 @@ class ItemRequestResource extends Resource
                     && (bool) $record->type?->requires_accounting_approval
                     && ! ($user()?->can('process', ItemRequest::class) ?? false)
                     && ! in_array($record->client_status, [ItemRequestClientStatus::Accepted, ItemRequestClientStatus::Cancelled], true))
-                ->form(fn (ItemRequest $record): array => [
+                ->schema(fn (ItemRequest $record): array => [
                     Toggle::make('po_status')->label('PO sudah diterbitkan')->default($record->po_status),
                     TextInput::make('po_number')->label('Nomor PO')->default($record->po_number)->maxLength(255),
                 ])
@@ -399,7 +399,7 @@ class ItemRequestResource extends Resource
                 ->visible(fn (ItemRequest $record) => ($user()?->can('process', ItemRequest::class) ?? false)
                     && $workflow->executorMayProcess($record, $user())
                     && ! in_array($record->client_status, [ItemRequestClientStatus::Accepted], true))
-                ->form(fn (ItemRequest $record): array => [
+                ->schema(fn (ItemRequest $record): array => [
                     Radio::make('decision')->label('Keputusan')->options(ItemRequestExecutorDecision::class)->default(static::defaultDecision($record))->required(),
                     Toggle::make('po_status')
                         ->label('PO sudah diterbitkan')
@@ -435,7 +435,7 @@ class ItemRequestResource extends Resource
                     && $record->isApproved(ItemRequestApprovalType::Executor)
                     && ! $record->isApproved(ItemRequestApprovalType::EndUser)
                     && in_array($record->client_status, [ItemRequestClientStatus::Closed, ItemRequestClientStatus::Waiting], true))
-                ->form(fn (ItemRequest $record): array => [
+                ->schema(fn (ItemRequest $record): array => [
                     Radio::make('accepted')->label('Status')->options(['1' => 'Diterima', '0' => 'Masih menunggu'])->default('1')->required(),
                     Textarea::make('user_notes')->label('Catatan')->default($record->user_notes)->rows(3),
                 ])
@@ -452,7 +452,7 @@ class ItemRequestResource extends Resource
                 ->modalHeading('Batalkan pengajuan ini?')
                 ->visible(fn (ItemRequest $record) => ($record->isOwnedBy($user()) || ($user()?->can('delete', $record) ?? false))
                     && ! in_array($record->client_status, [ItemRequestClientStatus::Accepted, ItemRequestClientStatus::Cancelled], true))
-                ->form([
+                ->schema([
                     Textarea::make('reason')->label('Alasan (opsional)')->rows(2),
                 ])
                 ->action(fn (ItemRequest $record, array $data) => static::runWorkflow(fn () => $workflow->cancel($record, $user(), $data['reason'] ?? null), 'Pengajuan dibatalkan.')),
@@ -464,7 +464,7 @@ class ItemRequestResource extends Resource
                 ->modalHeading('Catatan Audit')
                 ->modalWidth('md')
                 ->visible(fn () => $user()?->can('audit', ItemRequest::class) ?? false)
-                ->form(fn (ItemRequest $record): array => [
+                ->schema(fn (ItemRequest $record): array => [
                     Textarea::make('audit_notes')->label('Catatan')->default($record->audit_notes)->rows(4),
                 ])
                 ->action(fn (ItemRequest $record, array $data) => static::runWorkflow(fn () => $workflow->updateAuditNotes($record, $data['audit_notes'] ?? null), 'Catatan audit disimpan.')),
@@ -477,7 +477,7 @@ class ItemRequestResource extends Resource
                 ->modalWidth('md')
                 ->visible(fn (ItemRequest $record) => ($user()?->can('changeApplicant', ItemRequest::class) ?? false)
                     && $record->client_status !== ItemRequestClientStatus::Cancelled)
-                ->form([
+                ->schema([
                     Select::make('new_user_id')
                         ->label('Pemohon baru')
                         ->options(fn (): array => User::query()->whereNotNull('username')->orderBy('name')->pluck('name', 'id')->all())

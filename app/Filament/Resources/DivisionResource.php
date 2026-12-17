@@ -178,14 +178,14 @@ class DivisionResource extends Resource
                     ->preload(),
                 Tables\Filters\TrashedFilter::make(),
             ])
-            ->actions([
+            ->recordActions([
                 RestoreAction::make(),
                 EditAction::make()
                     ->slideOver()
                     ->modalWidth('lg'),
                 DeleteAction::make(),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
                     ForceDeleteBulkAction::make(),

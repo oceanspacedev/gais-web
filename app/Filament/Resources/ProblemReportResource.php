@@ -224,7 +224,7 @@ class ProblemReportResource extends Resource
                 SelectFilter::make('status')->label('Status')->options(ProblemReportStatus::class),
                 SelectFilter::make('client_status')->label('Konfirmasi')->options([0 => 'Menunggu', 1 => 'Selesai']),
                 Filter::make('reported_at')
-                    ->schema([
+                    ->form([
                         DatePicker::make('from')->label('Dari tanggal')->native(false),
                         DatePicker::make('until')->label('Sampai tanggal')->native(false),
                     ])
@@ -272,7 +272,7 @@ class ProblemReportResource extends Resource
                 ->modalWidth('lg')
                 ->visible(fn (ProblemReport $record) => ($user()?->can('process', ProblemReport::class) ?? false)
                     && (! $record->status->isFinal() || ! $record->isConfirmed()))
-                ->form(fn (ProblemReport $record): array => [
+                ->schema(fn (ProblemReport $record): array => [
                     Radio::make('status')->label('Status')->options(ProblemReportStatus::class)->default($record->status->value)->required(),
                     DatePicker::make('scheduled_at')->label('Jadwal Pengerjaan')->default($record->scheduled_at)->native(false),
                     FileUpload::make('photo_after')->label('Foto Hasil')->image()->directory(LegacyUpload::PROBLEM_REPORT_DIR)->maxSize(5120),
@@ -298,7 +298,7 @@ class ProblemReportResource extends Resource
                 ->visible(fn (ProblemReport $record) => $record->isOwnedBy($user())
                     && $record->status === ProblemReportStatus::Closed
                     && ! $record->isConfirmed())
-                ->form([
+                ->schema([
                     Textarea::make('review_user')->label('Ulasan (opsional)')->rows(2),
                 ])
                 ->action(fn (ProblemReport $record, array $data) => static::runWorkflow(

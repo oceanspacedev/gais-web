@@ -369,7 +369,7 @@ class ObChecksheetResource extends Resource
                 TrashedFilter::make(),
                 Filter::make('scheduled_date')
                     ->label('Tanggal')
-                    ->schema([
+                    ->form([
                         DatePicker::make('from')->label('Dari Tanggal'),
                         DatePicker::make('until')->label('Sampai Tanggal'),
                     ])
@@ -425,7 +425,7 @@ class ObChecksheetResource extends Resource
                     ->preload()
                     ->visible(fn (): bool => auth()->user()?->can('viewAll', ObChecksheet::class) ?? false),
             ])
-            ->actions([
+            ->recordActions([
                 RestoreAction::make(),
                 Action::make('start')
                     ->label('Foto Sebelum')
@@ -437,7 +437,7 @@ class ObChecksheetResource extends Resource
                     ->visible(fn (ObChecksheet $record): bool => $record->isPending() && self::canStart($record))
                     ->modalHeading(fn (ObChecksheet $record) => 'Mulai Pembersihan: '.$record->room)
                     ->modalSubmitActionLabel('Simpan & Mulai')
-                    ->form([
+                    ->schema([
                         CameraCapture::make('before_photo')
                             ->label('Foto Sebelum Pembersihan')
                             ->folder('ob-checksheets/before')
@@ -484,7 +484,7 @@ class ObChecksheetResource extends Resource
                         && ($record->status === ObChecksheet::STATUS_IN_PROGRESS || blank($record->after_photo)))
                     ->modalHeading(fn (ObChecksheet $record) => 'Selesaikan Pembersihan: '.$record->room)
                     ->modalSubmitActionLabel('Simpan & Selesaikan')
-                    ->form([
+                    ->schema([
                         CameraCapture::make('after_photo')
                             ->label('Foto Sesudah Pembersihan')
                             ->folder('ob-checksheets/after')
@@ -517,7 +517,7 @@ class ObChecksheetResource extends Resource
                     ->size('sm')
                     ->color('gray'),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),
@@ -526,7 +526,7 @@ class ObChecksheetResource extends Resource
                         ->label('Ganti Petugas')
                         ->icon('heroicon-o-arrows-right-left')
                         ->visible(fn (): bool => auth()->user()?->can('assign', ObChecksheet::class) ?? false)
-                        ->form([
+                        ->schema([
                             Select::make('user_id')
                                 ->label('Petugas Baru')
                                 ->placeholder('Kembalikan ke kolam (semua OB)')

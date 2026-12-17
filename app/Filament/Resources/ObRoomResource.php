@@ -183,7 +183,7 @@ class ObRoomResource extends Resource
             ->modalHeading('Gabungkan Pekerjaan')
             ->modalDescription('Riwayat checksheet dan daftar shift dari pekerjaan yang dipilih dipindahkan ke pekerjaan tujuan, lalu pekerjaan lainnya dihapus. Nama pekerjaan di riwayat checksheet ikut dibetulkan.')
             ->modalSubmitActionLabel('Gabungkan')
-            ->form(fn (Collection $records): array => [
+            ->schema(fn (Collection $records): array => [
                 Select::make('target_id')
                     ->label('Gabungkan ke')
                     ->options($records

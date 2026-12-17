@@ -103,7 +103,7 @@ class ListObChecksheets extends ListRecords
                     ])
                     ->all(),
             ])
-            ->form([
+            ->schema([
                 Repeater::make('tasks')
                     ->hiddenLabel()
                     ->addable(false)
@@ -196,7 +196,7 @@ class ListObChecksheets extends ListRecords
                     ])
                     ->all(),
             ])
-            ->form([
+            ->schema([
                 Repeater::make('tasks')
                     ->hiddenLabel()
                     ->addable(false)
@@ -264,7 +264,7 @@ class ListObChecksheets extends ListRecords
             ->visible(fn (): bool => $this->canAssign())
             ->modalWidth('lg')
             ->modalSubmitActionLabel('Tugaskan')
-            ->form([
+            ->schema([
                 Select::make('ob_shift_id')
                     ->label('Shift')
                     ->placeholder('Ketik nama shift, mis. Shift Pagi')
@@ -319,7 +319,7 @@ class ListObChecksheets extends ListRecords
             ->visible(fn (): bool => $this->canAssign())
             ->modalWidth('lg')
             ->modalSubmitActionLabel('Tugaskan')
-            ->form([
+            ->schema([
                 Select::make('user_id')
                     ->label('Petugas OB')
                     ->placeholder('Semua OB (kolam bersama)')

@@ -265,11 +265,11 @@ class CustomAssetAttributeResource extends Resource
             ->persistSearchInSession()
             ->persistSortInSession()
             ->columnToggleFormColumns(2)
-            ->actions([
+            ->recordActions([
                 RestoreAction::make(),
                 EditAction::make(),
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),

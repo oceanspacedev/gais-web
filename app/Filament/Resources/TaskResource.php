@@ -213,7 +213,7 @@ class TaskResource extends Resource
             ->persistSearchInSession()
             ->persistSortInSession()
             ->columnToggleFormColumns(2)
-            ->actions([
+            ->recordActions([
                 RestoreAction::make(),
                 // Group the custom actions together
                 ActionGroup::make([
@@ -239,7 +239,7 @@ class TaskResource extends Resource
                         ->icon('heroicon-o-check-circle') // Use the check circle icon for complete
                         ->color('success') // Use 'success' for green
                         ->visible(fn ($record) => $record->status === 'in_progress')
-                        ->form([
+                        ->schema([
                             FileUpload::make('attachment')
                                 ->label('Upload Lampiran')
                                 ->directory('task') // Define the directory to store images
@@ -261,7 +261,7 @@ class TaskResource extends Resource
                         ->icon('heroicon-o-check-circle') // Use the check circle icon for complete
                         ->color('success') // Use 'success' for green
                         ->visible(fn ($record) => $record->status === 'completed' && is_null($record->document_upload))
-                        ->form([
+                        ->schema([
                             FileUpload::make('document_upload')
                                 ->label('Upload Dokumen')
                                 ->directory('documents') // Define a different directory for documents
@@ -286,7 +286,7 @@ class TaskResource extends Resource
                 ]),
 
             ])
-            ->bulkActions([
+            ->toolbarActions([
                 BulkActionGroup::make([
                     RestoreBulkAction::make(),
                     ForceDeleteBulkAction::make(),

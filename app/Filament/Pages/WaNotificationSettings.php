@@ -111,7 +111,7 @@ class WaNotificationSettings extends Page implements HasForms
                 ->label('Kirim Uji Coba')
                 ->icon('heroicon-o-paper-airplane')
                 ->color('info')
-                ->form([
+                ->schema([
                     TextInput::make('phone')->label('Nomor WhatsApp')->required()->maxLength(30),
                 ])
                 ->action(function (array $data): void {
@@ -130,7 +130,7 @@ class WaNotificationSettings extends Page implements HasForms
                 ->icon('heroicon-o-arrow-path')
                 ->color('gray')
                 ->modalDescription('Nomor yang dipilih diganti (atau dihapus bila nomor baru kosong) di semua data sewa dan asuransi.')
-                ->form([
+                ->schema([
                     Select::make('old_phone')
                         ->label('Nomor lama')
                         ->options(fn (): array => collect(app(ReminderPhoneReplacer::class)->groups())

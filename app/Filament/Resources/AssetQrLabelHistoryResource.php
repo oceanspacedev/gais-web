@@ -222,7 +222,7 @@ class AssetQrLabelHistoryResource extends Resource
                     ->searchable()
                     ->preload(),
             ])
-            ->actions([
+            ->recordActions([
                 Action::make('downloadFile')
                     ->label('Download')
                     ->icon('heroicon-o-arrow-down-tray')
@@ -244,7 +244,7 @@ class AssetQrLabelHistoryResource extends Resource
                     }),
                 ViewAction::make(),
             ])
-            ->bulkActions([]);
+            ->toolbarActions([]);
     }
 
     public static function getPages(): array
