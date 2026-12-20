@@ -500,7 +500,7 @@ Queue default adalah `redis`. Jalankan Horizon agar notifikasi, export, dan Impo
 php artisan horizon
 ```
 
-Sebagai alternatif, `composer run dev` menjalankan server Laravel, Horizon, Pail (log di terminal), dan Vite bersama-sama. Perintah ini memanggil `php artisan dev`, yang di macOS dan Linux butuh Node.js 22.13+ (`@laravel/multiplex`).
+Sebagai alternatif, `composer run dev` menjalankan server Laravel, Horizon, Pail (log di terminal), dan Vite bersama-sama. Perintah ini memanggil `php artisan dev`, yang butuh Node.js 22.13+ di macOS dan Linux (`@laravel/multiplex`) dan Node.js 22+ di Windows (`concurrently`).
 
 Horizon punya dua supervisor di `config/horizon.php`: `supervisor-1` untuk queue `notifications`, `default`, `exports`, dan `supervisor-long` (koneksi `redis-long`) untuk queue `long-running` yang dipakai Impor Data Sumo. Setelah deploy yang mengubah konfigurasi Horizon, jalankan `php artisan horizon:terminate` supaya supervisor baru ikut jalan.
 
